@@ -165,8 +165,8 @@ Las repeticiones guardadas en un PC suelen ser de su jugador: **ningún nombre q
 
 Al iniciarse, el contador comprueba en GitHub si hay una nueva versión. Si la hay, el Inicio muestra **sus novedades en tu idioma**, con **Instalar**: se descarga, se verifica y el contador se reinicia. Tu historial y tus ajustes se conservan. Después de la actualización, el Inicio muestra una vez lo que ha cambiado. **Buscar actualizaciones** vuelve a consultar GitHub en cualquier momento. En los ajustes puedes elegir *propuestas* (por defecto), *instaladas automáticamente* (solo entre dos partidas) o *desactivadas* (sin comprobación).
 
-> [!WARNING]
-> En esta edición equipos, las actualizaciones siguen viniendo del proyecto original, cuyas versiones no tienen la sincronización del equipo: instalar una reemplaza esta edición, y tu equipo deja de sincronizarse. Deja **Actualizaciones** en *propuestas* y no las instales, o ponlas en *desactivadas*. Las nuevas versiones de esta edición están en su propia [página de releases](../../releases).
+> [!NOTE]
+> Esta edición equipos se actualiza desde sus propias [releases](../../releases), no desde las del proyecto original: una actualización nunca quita la sincronización del equipo. Los datos y las imágenes de la búsqueda del tesoro siguen viniendo del proyecto original, que los mantiene al día cada semana.
 
 ## Tus datos
 

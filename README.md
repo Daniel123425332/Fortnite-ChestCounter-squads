@@ -165,8 +165,8 @@ The replays saved on a PC are normally its player's: **no name to type**, the to
 
 At startup, the counter checks GitHub for a new version. If there is one, the Home tab shows **what's new in your language**, with **Install**: it is downloaded, verified, and the counter restarts. Your history and settings are kept. After the update, the Home tab shows once what has changed. **Check for updates** asks GitHub again at any time. In the settings you can choose *offered* (default), *installed automatically* (only between two matches) or *off* (no update check).
 
-> [!WARNING]
-> In this squads edition, updates still come from the original project, whose versions have no squad sync: installing one replaces this edition, and your squad stops syncing. Keep **Updates** on *offered* and skip them, or turn them *off*. New versions of this edition are on its own [releases page](../../releases).
+> [!NOTE]
+> This squads edition updates itself from its own [releases](../../releases), not from the original project's, so an update never takes squad sync away. The treasure hunt data and pictures still come from the original project, which keeps them up to date every week.
 
 ## Your data
 

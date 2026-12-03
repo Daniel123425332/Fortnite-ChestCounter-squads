@@ -7,6 +7,7 @@
 - **Private by design**: nothing is sent until you create or join a squad. Match results are encrypted with the squad code before going to the free ntfy.sh relay (no account), which cannot read them and deletes them after 12 hours. A counter that was closed longer asks the others for the matches it missed
 - **Chests per minute**: chests divided by the minutes you actually played, from the bus jump to your elimination (time spent eliminated waiting for a reboot does not count). On the home tab, the overlay (last match), the report (overall, and a column in the latest matches) and `matches.csv`
 - The replays still on your PC are analyzed again once, to measure the time played
+- Updates now come from this squads edition's own releases, so an update never removes squad sync (the treasure hunt data still comes from the original project)
 
 Windows may show *"Windows protected your PC"* (unsigned exe): *More info → Run anyway*.
 
@@ -21,6 +22,7 @@ Windows may show *"Windows protected your PC"* (unsigned exe): *More info → Ru
 - **Privé par conception** : rien n'est envoyé tant que tu n'as ni créé ni rejoint d'équipe. Les résultats sont chiffrés avec le code de l'équipe avant de partir vers le relais gratuit ntfy.sh (sans compte), qui ne peut pas les lire et les efface après 12 heures. Un compteur fermé plus longtemps demande aux autres les parties qu'il a manquées
 - **Coffres par minute** : tes coffres divisés par les minutes vraiment jouées, du saut du bus à ton élimination (le temps passé éliminé en attendant d'être relancé ne compte pas). Dans l'accueil, l'overlay (dernière partie), le rapport (global, et une colonne dans les dernières parties) et `matches.csv`
 - Les replays encore sur ton PC sont réanalysés une fois, pour mesurer le temps de jeu
+- Les mises à jour viennent désormais des releases de cette édition équipes : une mise à jour ne retire jamais la synchronisation d'équipe (les données de la chasse au trésor viennent toujours du projet d'origine)
 
 Windows peut afficher « Windows a protégé votre ordinateur » (exe non signé) : *Informations complémentaires → Exécuter quand même*.
 
@@ -35,5 +37,6 @@ Windows peut afficher « Windows a protégé votre ordinateur » (exe non signé
 - **Privado por diseño**: no se envía nada hasta que crees o te unas a un equipo. Los resultados se cifran con el código del equipo antes de ir al relé gratuito ntfy.sh (sin cuenta), que no puede leerlos y los borra tras 12 horas. Un contador que estuvo cerrado más tiempo pide a los demás las partidas que se perdió
 - **Cofres por minuto**: tus cofres divididos entre los minutos realmente jugados, del salto del autobús a tu eliminación (el tiempo eliminado esperando un reinicio no cuenta). En el inicio, el overlay (última partida), el informe (global, y una columna en las últimas partidas) y `matches.csv`
 - Las repeticiones que siguen en tu PC se analizan de nuevo una vez, para medir el tiempo de juego
+- Las actualizaciones vienen ahora de las releases de esta edición equipos: una actualización nunca quita la sincronización del equipo (los datos de la búsqueda del tesoro siguen viniendo del proyecto original)
 
 Windows puede mostrar «Windows protegió tu PC» (exe sin firmar): *Más información → Ejecutar de todas formas*.

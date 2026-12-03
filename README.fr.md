@@ -165,8 +165,8 @@ Les replays enregistrés sur un PC sont normalement ceux de son joueur : **aucun
 
 Au démarrage, le compteur vérifie sur GitHub s'il existe une nouvelle version. Si oui, l'accueil affiche **ses nouveautés dans ta langue**, avec **Installer** : elle est téléchargée, vérifiée, et le compteur redémarre. Ton historique et tes réglages sont conservés. Après la mise à jour, l'accueil affiche une fois ce qui a changé. **Rechercher une mise à jour** interroge GitHub à tout moment. Dans les réglages, tu peux choisir *proposées* (par défaut), *installées automatiquement* (seulement entre deux parties) ou *désactivées* (aucune vérification).
 
-> [!WARNING]
-> Dans cette édition équipes, les mises à jour viennent toujours du projet d'origine, dont les versions n'ont pas la synchronisation d'équipe : en installer une remplace cette édition, et ton équipe ne se synchronise plus. Laisse **Mises à jour** sur *proposées* et ignore-les, ou mets-les sur *désactivées*. Les nouvelles versions de cette édition sont sur sa propre [page des releases](../../releases).
+> [!NOTE]
+> Cette édition équipes se met à jour depuis ses propres [releases](../../releases), pas depuis celles du projet d'origine : une mise à jour ne retire donc jamais la synchronisation d'équipe. Les données et les images de la chasse au trésor viennent toujours du projet d'origine, qui les tient à jour chaque semaine.
 
 ## Tes données
 

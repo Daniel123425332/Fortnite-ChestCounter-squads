@@ -7,7 +7,13 @@ public static class AppInfo
 
     public static string VersionText => $"{Version.Major}.{Version.Minor}.{Math.Max(0, Version.Build)}";
 
-    public const string Repo = "LED-N/Fortnite-ChestCounter";
+    /// <summary>This squads edition: updates (releases), "report a problem" and the repository button.</summary>
+    public const string Repo = "Daniel123425332/Fortnite-ChestCounter-squads";
+    /// <summary>
+    /// The original project, which keeps the treasure hunt data (content.json, updated every week) and the treasure
+    /// pictures up to date: read from there so this edition never shows a stale week.
+    /// </summary>
+    public const string ContentRepo = "LED-N/Fortnite-ChestCounter";
     public static string RepoUrl => "https://github.com/" + Repo;
     public static string IssuesUrl => RepoUrl + "/issues";
 
