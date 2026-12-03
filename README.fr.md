@@ -6,9 +6,11 @@
 
 # Compteur de coffres Fortnite
 
-[![version](https://img.shields.io/github/v/release/LED-N/Fortnite-ChestCounter?style=flat-square&label=version&color=e8b04b)](../../releases/latest) [![téléchargements](https://img.shields.io/github/downloads/LED-N/Fortnite-ChestCounter/total?style=flat-square&label=t%C3%A9l%C3%A9chargements&color=e8b04b)](../../releases) ![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-3a7bd5?style=flat-square) [![licence](https://img.shields.io/github/license/LED-N/Fortnite-ChestCounter?style=flat-square&label=licence&color=555)](LICENSE)
+[![version](https://img.shields.io/github/v/release/Daniel123425332/Fortnite-ChestCounter-squads?style=flat-square&label=version&color=e8b04b)](../../releases/latest) [![téléchargements](https://img.shields.io/github/downloads/Daniel123425332/Fortnite-ChestCounter-squads/total?style=flat-square&label=t%C3%A9l%C3%A9chargements&color=e8b04b)](../../releases) ![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-3a7bd5?style=flat-square) [![licence](https://img.shields.io/github/license/Daniel123425332/Fortnite-ChestCounter-squads?style=flat-square&label=licence&color=555)](LICENSE)
 
 **Compte chaque coffre que tu ouvres dans Fortnite, partie après partie, avec un overlay qui se fond dans le jeu.**
+
+*Édition équipes : un fork de [Chest Counter](https://github.com/LED-N/Fortnite-ChestCounter) de LED-N qui ajoute la [synchronisation d'équipe](#synchronisation-déquipe) et les [coffres par minute](#coffres-par-minute).*
 
 <img src="docs/overlay-fr.png" alt="Overlay entre deux parties" height="150">&nbsp;&nbsp;&nbsp;&nbsp;<img src="docs/overlay-match-fr.png" alt="Overlay pendant une partie" height="150">
 
@@ -105,7 +107,7 @@ Une partie compte pour l'équipe quand au moins deux membres l'ont jouée dans l
 
 L'onglet **Équipe** montre le code, la dernière synchronisation, le total d'équipe, la session, la dernière partie, les coffres par minute de l'équipe, les coffres de chaque membre (et combien de ses parties il a comptées lui-même), et les dernières parties jouées ensemble. Dans une équipe, le total d'équipe est le grand nombre de l'overlay et de l'accueil, et ton propre total reste juste en dessous (**Total de l'équipe en grand** le désactive). **Quitter l'équipe** arrête le partage et oublie les parties des coéquipiers ; tes propres coffres restent.
 
-**Ce qui est envoyé, et où.** Rien n'est envoyé tant que tu n'as ni créé ni rejoint d'équipe. Pour chaque partie : son identifiant, l'heure, le mode, ton pseudo et ton identifiant Epic, tes coffres, ton temps de jeu, ta place et les coéquipiers vus dans ton replay (pseudo, identifiant, coffres vus). C'est chiffré avec une clé tirée du code de l'équipe (AES-256-GCM) et envoyé à [ntfy.sh](https://ntfy.sh), un relais public gratuit (sans compte), sous un nom de sujet lui aussi tiré du code. Le relais ne peut pas lire les messages et les efface après 12 heures ; un compteur fermé plus longtemps demande aux autres les parties qu'il a manquées (les compteurs ouverts répondent). Qui a le code peut lire et écrire les messages de l'équipe : garde-le dans l'équipe. Tous les membres ont besoin de la même version du compteur. Pour utiliser ton propre relais, installe [ntfy](https://docs.ntfy.sh/install/) sur un serveur et mets son adresse dans **Équipe → Relais** (la même pour toute l'équipe).
+**Ce qui est envoyé, et où.** Rien n'est envoyé tant que tu n'as ni créé ni rejoint d'équipe. Pour chaque partie : son identifiant, l'heure, le mode, ton pseudo et ton identifiant Epic, tes coffres, ton temps de jeu, ta place et les coéquipiers vus dans ton replay (pseudo, identifiant, coffres vus). C'est chiffré avec une clé tirée du code de l'équipe (AES-256-GCM) et envoyé à [ntfy.sh](https://ntfy.sh), un relais public gratuit (sans compte), sous un nom de sujet lui aussi tiré du code. Le relais ne peut pas lire les messages et les efface après 12 heures ; un compteur fermé plus longtemps demande aux autres les parties qu'il a manquées (les compteurs ouverts répondent). Qui a le code peut lire et écrire les messages de l'équipe : garde-le dans l'équipe. Tous les membres ont besoin de cette édition équipes (1.6.0 ou plus) : le Chest Counter d'origine ne peut pas se synchroniser. Pour utiliser ton propre relais, installe [ntfy](https://docs.ntfy.sh/install/) sur un serveur et mets son adresse dans **Équipe → Relais** (la même pour toute l'équipe).
 
 ## Coffres par minute
 
@@ -163,6 +165,9 @@ Les replays enregistrés sur un PC sont normalement ceux de son joueur : **aucun
 
 Au démarrage, le compteur vérifie sur GitHub s'il existe une nouvelle version. Si oui, l'accueil affiche **ses nouveautés dans ta langue**, avec **Installer** : elle est téléchargée, vérifiée, et le compteur redémarre. Ton historique et tes réglages sont conservés. Après la mise à jour, l'accueil affiche une fois ce qui a changé. **Rechercher une mise à jour** interroge GitHub à tout moment. Dans les réglages, tu peux choisir *proposées* (par défaut), *installées automatiquement* (seulement entre deux parties) ou *désactivées* (aucune vérification).
 
+> [!WARNING]
+> Dans cette édition équipes, les mises à jour viennent toujours du projet d'origine, dont les versions n'ont pas la synchronisation d'équipe : en installer une remplace cette édition, et ton équipe ne se synchronise plus. Laisse **Mises à jour** sur *proposées* et ignore-les, ou mets-les sur *désactivées*. Les nouvelles versions de cette édition sont sur sa propre [page des releases](../../releases).
+
 ## Tes données
 
 Tout est stocké dans `%APPDATA%\ChestCounter` (**Aide → Ouvrir le dossier des données**) :
@@ -207,6 +212,8 @@ Pour tout recommencer, supprime ce dossier (ou garde `data.json` pour conserver 
 
 **Une partie peut-elle être comptée deux fois ?** Non, même si tu renommes ou sauvegardes le replay.
 
+**Les coffres d'un coéquipier manquent, ou sont marqués ≈.** Son compteur envoie une partie quelques secondes après sa fin (une fois le replay compté), et le tien l'ajoute en une minute environ. Vérifie dans l'onglet **Équipe** qu'il apparaît comme membre et que vous utilisez le même code ; il lui faut aussi cette édition équipes. Si son compteur était fermé pendant la partie, elle est envoyée quand il le rouvre. D'ici là, la partie utilise ce que tes replays ont vu de lui (**≈**).
+
 ## Options en ligne de commande
 
 ```
@@ -220,10 +227,10 @@ ChestCounter.exe --overlay-preview <fichier.png>   enregistre des aperçus de l'
 
 ## Le compiler soi-même
 
-Installe le [SDK .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) (Windows x64), puis double-clique sur **`build.bat`** : l'exe est écrit dans `dist\ChestCounter.exe`. Le workflow GitHub Actions compile l'exe à chaque push et le joint à une release quand un tag `v*` est poussé, avec le texte de [`RELEASE_NOTES.md`](RELEASE_NOTES.md) (aussi affiché dans le compteur après une mise à jour).
+Installe le [SDK .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) (Windows x64), puis double-clique sur **`build.bat`** : l'exe est écrit dans `dist\ChestCounter.exe`. Le workflow GitHub Actions (sur un fork, active-le d'abord dans l'onglet **Actions**) compile l'exe à chaque push et le joint à une release quand un tag `v*` est poussé, avec le texte de [`RELEASE_NOTES.md`](RELEASE_NOTES.md) (aussi affiché dans le compteur après une mise à jour).
 
 ## Licence et crédits
 
-[MIT](LICENSE). La lecture des replays s'appuie sur [FortniteReplayDecompressor](https://github.com/Shiqan/FortniteReplayDecompressor) de Shiqan (MIT), légèrement modifié : voir [`lib/PATCHES.md`](lib/PATCHES.md). La fenêtre utilise [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/). Les titres utilisent la police [Pirata One](https://fonts.google.com/specimen/Pirata+One) (SIL Open Font License, [`src/ChestCounter/Assets/PirataOne-OFL.txt`](src/ChestCounter/Assets/PirataOne-OFL.txt)). Images et horaires des trésors : [fortnite.bot](https://fortnite.bot). Merci à [koiseka](https://github.com/koiseka) pour ses corrections du comptage ([#6](../../pull/6)).
+[MIT](LICENSE). Projet d'origine : [Chest Counter](https://github.com/LED-N/Fortnite-ChestCounter) de LED-N ; cette édition équipes ajoute la synchronisation d'équipe et les coffres par minute. La lecture des replays s'appuie sur [FortniteReplayDecompressor](https://github.com/Shiqan/FortniteReplayDecompressor) de Shiqan (MIT), légèrement modifié : voir [`lib/PATCHES.md`](lib/PATCHES.md). La fenêtre utilise [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/). Les titres utilisent la police [Pirata One](https://fonts.google.com/specimen/Pirata+One) (SIL Open Font License, [`src/ChestCounter/Assets/PirataOne-OFL.txt`](src/ChestCounter/Assets/PirataOne-OFL.txt)). Images et horaires des trésors : [fortnite.bot](https://fortnite.bot). Merci à [koiseka](https://github.com/koiseka) pour ses corrections du comptage ([#6](https://github.com/LED-N/Fortnite-ChestCounter/pull/6)).
 
 Ce projet n'est ni affilié, ni approuvé, ni sponsorisé par Epic Games. Fortnite est une marque déposée d'Epic Games, Inc.

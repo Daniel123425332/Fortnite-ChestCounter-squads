@@ -6,9 +6,11 @@
 
 # Fortnite Chest Counter
 
-[![version](https://img.shields.io/github/v/release/LED-N/Fortnite-ChestCounter?style=flat-square&label=version&color=e8b04b)](../../releases/latest) [![downloads](https://img.shields.io/github/downloads/LED-N/Fortnite-ChestCounter/total?style=flat-square&label=downloads&color=e8b04b)](../../releases) ![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-3a7bd5?style=flat-square) [![license](https://img.shields.io/github/license/LED-N/Fortnite-ChestCounter?style=flat-square&label=license&color=555)](LICENSE)
+[![version](https://img.shields.io/github/v/release/Daniel123425332/Fortnite-ChestCounter-squads?style=flat-square&label=version&color=e8b04b)](../../releases/latest) [![downloads](https://img.shields.io/github/downloads/Daniel123425332/Fortnite-ChestCounter-squads/total?style=flat-square&label=downloads&color=e8b04b)](../../releases) ![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-3a7bd5?style=flat-square) [![license](https://img.shields.io/github/license/Daniel123425332/Fortnite-ChestCounter-squads?style=flat-square&label=license&color=555)](LICENSE)
 
 **Counts every chest you open in Fortnite, match after match, with an overlay that blends into the game.**
+
+*Squads edition: a fork of [Chest Counter](https://github.com/LED-N/Fortnite-ChestCounter) by LED-N that adds [squad sync](#squad-sync) and [chests per minute](#chests-per-minute).*
 
 <img src="docs/overlay-en.png" alt="Overlay between two matches" height="150">&nbsp;&nbsp;&nbsp;&nbsp;<img src="docs/overlay-match-en.png" alt="Overlay during a match" height="150">
 
@@ -105,7 +107,7 @@ A match counts for the squad when at least two members played it on the same tea
 
 The **Squad** tab shows the code, when the counter last synced, the squad total, this session, the last match, the squad's chests per minute, each member's chests (and how many of their matches they counted themselves), and the latest matches played together. In a squad, the squad total is the big number of the overlay and the home tab, and your own total stays right below it (**Squad total as the main number** turns that off). **Leave the squad** stops sharing and forgets the squadmates' matches; your own chests stay.
 
-**What is sent, and where.** Nothing is sent until you create or join a squad. For each match: its id, time, mode, your Epic name and id, your chests, your time played, your placement and the teammates seen in your replay (name, id, chests seen). It is encrypted with a key made from the squad code (AES-256-GCM) and sent to [ntfy.sh](https://ntfy.sh), a free public relay (no account), under a topic name that is also made from the code. The relay cannot read the messages and deletes them after 12 hours; a counter that was closed longer asks the others for the matches it missed (the counters that are open answer). Anyone with the code can read and write the squad's messages: keep it within the squad. Every member needs the same version of the counter. To use your own relay, run [ntfy](https://docs.ntfy.sh/install/) on a server and put its address in **Squad → Relay** (the same for the whole squad).
+**What is sent, and where.** Nothing is sent until you create or join a squad. For each match: its id, time, mode, your Epic name and id, your chests, your time played, your placement and the teammates seen in your replay (name, id, chests seen). It is encrypted with a key made from the squad code (AES-256-GCM) and sent to [ntfy.sh](https://ntfy.sh), a free public relay (no account), under a topic name that is also made from the code. The relay cannot read the messages and deletes them after 12 hours; a counter that was closed longer asks the others for the matches it missed (the counters that are open answer). Anyone with the code can read and write the squad's messages: keep it within the squad. Every member needs this squads edition (1.6.0 or later): the original Chest Counter cannot sync. To use your own relay, run [ntfy](https://docs.ntfy.sh/install/) on a server and put its address in **Squad → Relay** (the same for the whole squad).
 
 ## Chests per minute
 
@@ -163,6 +165,9 @@ The replays saved on a PC are normally its player's: **no name to type**, the to
 
 At startup, the counter checks GitHub for a new version. If there is one, the Home tab shows **what's new in your language**, with **Install**: it is downloaded, verified, and the counter restarts. Your history and settings are kept. After the update, the Home tab shows once what has changed. **Check for updates** asks GitHub again at any time. In the settings you can choose *offered* (default), *installed automatically* (only between two matches) or *off* (no update check).
 
+> [!WARNING]
+> In this squads edition, updates still come from the original project, whose versions have no squad sync: installing one replaces this edition, and your squad stops syncing. Keep **Updates** on *offered* and skip them, or turn them *off*. New versions of this edition are on its own [releases page](../../releases).
+
 ## Your data
 
 Everything is stored in `%APPDATA%\ChestCounter` (**Help → Open the data folder**):
@@ -207,6 +212,8 @@ To start over, delete this folder (or keep `data.json` to keep your history). If
 
 **Can a match be counted twice?** No, even if you rename or save the replay.
 
+**A squadmate's chests are missing, or marked ≈.** Their counter sends a match a few seconds after it ends (once it has counted the replay), and yours adds it within a minute or so. Check in the **Squad** tab that they appear as a member and that you use the same code; they also need this squads edition. If their counter was closed during the match, the match is sent when they open it again. Until then, the match uses what your replays saw of them (**≈**).
+
 ## Command line options
 
 ```
@@ -220,10 +227,10 @@ ChestCounter.exe --overlay-preview <file.png>   save previews of the overlay, th
 
 ## Build it yourself
 
-Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (Windows x64), then double-click **`build.bat`**: the exe is written to `dist\ChestCounter.exe`. The GitHub Actions workflow builds the exe on every push and attaches it to a release when a `v*` tag is pushed, with the text of [`RELEASE_NOTES.md`](RELEASE_NOTES.md) (also shown in the counter after an update).
+Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (Windows x64), then double-click **`build.bat`**: the exe is written to `dist\ChestCounter.exe`. The GitHub Actions workflow (on a fork, turn it on first in the **Actions** tab) builds the exe on every push and attaches it to a release when a `v*` tag is pushed, with the text of [`RELEASE_NOTES.md`](RELEASE_NOTES.md) (also shown in the counter after an update).
 
 ## License and credits
 
-[MIT](LICENSE). Replay reading is based on [FortniteReplayDecompressor](https://github.com/Shiqan/FortniteReplayDecompressor) by Shiqan (MIT), slightly modified: see [`lib/PATCHES.md`](lib/PATCHES.md). The window uses [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/). The headings use the [Pirata One](https://fonts.google.com/specimen/Pirata+One) font (SIL Open Font License, [`src/ChestCounter/Assets/PirataOne-OFL.txt`](src/ChestCounter/Assets/PirataOne-OFL.txt)). Treasure pictures and schedule: [fortnite.bot](https://fortnite.bot). Thanks to [koiseka](https://github.com/koiseka) for their counting fixes ([#6](../../pull/6)).
+[MIT](LICENSE). Original project: [Chest Counter](https://github.com/LED-N/Fortnite-ChestCounter) by LED-N; this squads edition adds squad sync and chests per minute. Replay reading is based on [FortniteReplayDecompressor](https://github.com/Shiqan/FortniteReplayDecompressor) by Shiqan (MIT), slightly modified: see [`lib/PATCHES.md`](lib/PATCHES.md). The window uses [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/). The headings use the [Pirata One](https://fonts.google.com/specimen/Pirata+One) font (SIL Open Font License, [`src/ChestCounter/Assets/PirataOne-OFL.txt`](src/ChestCounter/Assets/PirataOne-OFL.txt)). Treasure pictures and schedule: [fortnite.bot](https://fortnite.bot). Thanks to [koiseka](https://github.com/koiseka) for their counting fixes ([#6](https://github.com/LED-N/Fortnite-ChestCounter/pull/6)).
 
 This project is not affiliated with, endorsed or sponsored by Epic Games. Fortnite is a trademark of Epic Games, Inc.
