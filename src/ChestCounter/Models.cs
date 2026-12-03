@@ -98,6 +98,15 @@ public sealed class MatchRecord
     public DateTime AnalyzedAtUtc { get; set; }
     public DateTime? MatchStartUtc { get; set; }
     public int? DurationSeconds { get; set; }
+
+    /// <summary>
+    /// Seconds the player actually played: from the jump out of the bus to their elimination (or the end of the match).
+    /// What the chests per minute are based on. Null for matches analyzed before version 1.6, or when no jump was seen.
+    /// </summary>
+    public int? ActiveSeconds { get; set; }
+
+    /// <summary>Chests opened per minute played in this match (null when the time played is unknown).</summary>
+    [JsonIgnore] public double? ChestsPerMinute => Pace.PerMinute(ChestsOpened, ActiveSeconds);
     public string? Playlist { get; set; }
     public string? GameVersion { get; set; }
     public string? PlayerName { get; set; }
@@ -220,6 +229,18 @@ public sealed class Config
 
     /// <summary>Show the treasures found by teammates in the report (estimate). Off by default.</summary>
     public bool ShowTeamTreasuresInReport { get; set; }
+
+    /// <summary>
+    /// Code of the squad this counter shares its matches with (XXXX-XXXX-XXXX-XXXX), null = no squad. See
+    /// <see cref="SquadSync"/>.
+    /// </summary>
+    public string? SquadCode { get; set; }
+
+    /// <summary>Relay the squad's counters talk through (ntfy). Null = the public one, https://ntfy.sh.</summary>
+    public string? SquadServer { get; set; }
+
+    /// <summary>In a squad: the squad total is the main number (overlay, home tab). Off: the player's own total is.</summary>
+    public bool SquadHeadline { get; set; } = true;
 }
 
 public sealed class TrackerData
@@ -269,6 +290,31 @@ public sealed class TrackerData
     [JsonIgnore] public int SquadChests => TotalChests + TeamChests;
 }
 
+/// <summary>Chests per minute: chests divided by the minutes actually played (bus jump to elimination).</summary>
+public static class Pace
+{
+    /// <summary>Below one minute played the figure means nothing (a match left right after landing).</summary>
+    private const int MinSeconds = 60;
+
+    public static double? PerMinute(int chests, int? seconds) => seconds is int s && s >= MinSeconds ? chests * 60.0 / s : null;
+
+    /// <summary>
+    /// Pace of several matches: all their chests over all their minutes (a short match does not weigh as much as a long
+    /// one). Only the matches whose time played is known count.
+    /// </summary>
+    public static double? Of(IEnumerable<MatchRecord> matches)
+    {
+        var timed = matches.Where(m => m.ActiveSeconds is >= MinSeconds).ToList();
+        return timed.Count == 0 ? null : PerMinute(timed.Sum(m => m.ChestsOpened), timed.Sum(m => m.ActiveSeconds!.Value));
+    }
+
+    /// <summary>"1.8" (chests per minute, one decimal), "—" when unknown.</summary>
+    public static string Text(double? perMinute) => perMinute is double v ? v.ToString("0.0", L.Culture) : "—";
+
+    /// <summary>"12:34" (minutes:seconds).</summary>
+    public static string Duration(int? seconds) => seconds is int s ? $"{s / 60}:{s % 60:00}" : "—";
+}
+
 /// <summary>Reads/writes JSON files atomically in the data folder.</summary>
 public sealed class Store
 {
@@ -311,6 +357,8 @@ public sealed class Store
     public string OverlayPath => Path.Combine(Folder, "overlay.html");
     public string CsvPath => Path.Combine(Folder, "matches.csv");
     public string ErrorLogPath => Path.Combine(Folder, "errors.log");
+    /// <summary>What the counter knows of its squad (squadmates' matches, see <see cref="SquadSync"/>).</summary>
+    public string SquadPath => Path.Combine(Folder, "squad.json");
 
     public Store(string folder)
     {
@@ -344,6 +392,8 @@ public sealed class Store
     /// <summary>A new history starts at the current analysis version (nothing to re-analyze).</summary>
     public TrackerData LoadData() => Load<TrackerData>(DataPath) ?? new TrackerData { AnalyzerVersion = ReplayAnalyzer.CurrentVersion };
     public void SaveData(TrackerData data) => Save(DataPath, data);
+    public SquadState? LoadSquad() => Load<SquadState>(SquadPath);
+    public void SaveSquad(SquadState state) => Save(SquadPath, state);
 
     private static T? Load<T>(string path) where T : class
     {

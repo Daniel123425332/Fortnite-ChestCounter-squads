@@ -160,6 +160,7 @@ if (previewPath != null)
 {
     // Development: draws the overlay off-screen and saves it as PNG (idle + match in progress), then quits.
     var previewData = Profiles.View(store.LoadData(), config);
+    using var previewSquad = new SquadSync(store, config.SquadCode, config.SquadServer, () => { }); // what is saved, no network
     // In memory only: the 3 latest matches count as "this session", to show a realistic session line.
     foreach (var m in previewData.Matches.OrderByDescending(m => m.MatchStartUtc ?? m.AnalyzedAtUtc).Take(3))
     {
@@ -178,7 +179,7 @@ if (previewPath != null)
         NativeOverlay.SetStyle(style);
         foreach (var (suffix, live, inProgress) in new[] { ("-idle", (MatchRecord?)null, false), ("-inprogress", null, true), ("-live", fakeLive, true) })
         {
-            NativeOverlay.Update(OverlayModel.Build(previewData, live, inProgress, config.ShowSquadTotal));
+            NativeOverlay.Update(OverlayModel.Build(previewData, live, inProgress, config.ShowSquadTotal, config.SquadHeadline));
             Thread.Sleep(600);
             var name = Path.GetFileNameWithoutExtension(previewPath) + (style == "classic" ? "" : "-" + style) + suffix + ".png";
             var file = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(previewPath)) ?? ".", name);
@@ -211,6 +212,7 @@ if (once)
         TreasureImages.DownloadMissingAsync().Wait(TimeSpan.FromSeconds(30));
     }
     tracker.Scan(ignoreQuietPeriod: true);
+    using var savedSquad = new SquadSync(store, config.SquadCode, config.SquadServer, () => { }); // the squad as last synced, no network
     ReportWriter.WriteAll(store, config, data);
     tracker.PrintSummary();
     Console.WriteLine(L.T($"  Rapport : {store.ReportPath}", $"  Report: {store.ReportPath}", $"  Informe: {store.ReportPath}"));
@@ -250,6 +252,12 @@ DateTime? fortniteClosedSince = null;
 FileSystemWatcher? watcher = null;
 var watcherFired = false;
 var nextScan = DateTime.UtcNow.AddSeconds(2);
+
+// Squad: the counters of the squad share their own counts through a relay (see SquadSync). Nothing is sent until the
+// player creates or joins a squad.
+var squadChanged = false;
+using var squad = new SquadSync(store, config.SquadCode, config.SquadServer, () => { Volatile.Write(ref squadChanged, true); wake.Set(); });
+squad.Start();
 
 Console.SetOut(log); // what the counter prints goes to the "Activity" of the window
 
@@ -309,6 +317,7 @@ if (backlog > 1)
 {
     ReportWriter.Progress = new ScanProgress(0, backlog);
 }
+ShareSquad();
 ReportWriter.WriteAll(store, config, data);
 UpdateOverlay(store, config, data, tracker.LiveMatch, tracker.IsLive);
 
@@ -443,6 +452,7 @@ while (!quit)
                 ReportWriter.WriteAll(store, config, data);
             }
             AnnounceNewProfiles();
+            ShareSquad(); // the matches just counted go to the squad (nothing when they were already sent)
             // Match in progress: re-read the replay being recorded (throttled inside).
             tracker.UpdateLive();
             UpdateOverlay(store, config, data, tracker.LiveMatch, tracker.IsLive);
@@ -478,6 +488,15 @@ while (!quit)
     {
         imagesAdded = false;
         ReportWriter.WriteAll(store, config, data); // the report shows the pictures just downloaded
+    }
+
+    if (Volatile.Read(ref squadChanged))
+    {
+        // A squadmate's match arrived (or a squadmate asked for ours): new squad figures everywhere.
+        Volatile.Write(ref squadChanged, false);
+        ShareSquad();
+        ReportWriter.WriteAll(store, config, data);
+        UpdateOverlay(store, config, data, tracker.LiveMatch, tracker.IsLive);
     }
 
     var pendingUpdate = Volatile.Read(ref update);
@@ -547,6 +566,57 @@ if (restart && !uninstalled && AppInfo.ExePath is { } newExe)
 return 0;
 
 // ---- Actions -------------------------------------------------------------------------------
+
+// The player's matches (profile shown) to the squad: only those not sent yet, or changed, are sent.
+void ShareSquad()
+{
+    var view = Profiles.View(data, config);
+    squad.Share(SquadStats.Identity(view), view.Matches.Select(SquadReport.From));
+}
+
+// The squad, for the page: its code, total, members and latest matches played together.
+object SquadGui(TrackerData view)
+{
+    var st = SquadStats.For(view);
+    var server = squad.Server;
+    if (st == null)
+    {
+        return new { code = (string?)null, server, customServer = server != SquadSync.DefaultServer };
+    }
+    object Match(SquadMatch m) => new
+    {
+        when = L.DateTimeShort(L.Shown(m.Start)),
+        mode = Pretty.Playlist(m.Playlist),
+        place = m.Placement is int p ? L.Ordinal(p) : "",
+        total = L.N(m.Total),
+        pace = m.PerMinute is double pm ? Pace.Text(pm) : null,
+        allExact = m.AllExact,
+        players = m.Players.Where(x => x.IsMember || x.Chests > 0).Select(x => new { name = x.Name, chests = L.N(x.Chests), exact = x.Exact, member = x.IsMember, me = x.IsMe }).ToList(),
+    };
+    return new
+    {
+        code = st.Code,
+        server,
+        customServer = server != SquadSync.DefaultServer,
+        headline = config.SquadHeadline,
+        total = L.N(st.Total),
+        matches = L.N(st.Matches.Count),
+        together = L.Count(st.Matches.Count, "partie ensemble", "parties ensemble", "match together", "matches together", "partida juntos", "partidas juntos"),
+        summary = L.Count(st.Matches.Count, "partie ensemble", "parties ensemble", "match together", "matches together", "partida juntos", "partidas juntos")
+            + " · " + L.Count(st.Mates, "coéquipier synchronisé", "coéquipiers synchronisés", "synced squadmate", "synced squadmates", "compañero sincronizado", "compañeros sincronizados"),
+        mates = st.Mates,
+        exactShare = st.Total > 0 ? (int)Math.Round(100.0 * st.ExactChests / st.Total) : 100,
+        pace = Pace.Text(st.PerMinute),
+        session = L.N(st.Session.Sum(m => m.Total)),
+        sessionMatches = st.Session.Count,
+        last = st.Last is { } last ? Match(last) : null,
+        members = st.Members.Select(m => new { name = m.Name, chests = L.N(m.Chests), matches = m.Matches, exact = m.ExactMatches, me = m.IsMe, seen = m.LastSeenUtc is DateTime seen ? L.Ago(seen) : null }).ToList(),
+        recent = st.Matches.Take(10).Select(Match).ToList(),
+        lastSync = st.LastSyncUtc is DateTime sync ? L.Ago(sync) : null,
+        error = st.LastError,
+        waiting = st.Waiting,
+    };
+}
 
 void StartOverlay()
 {
@@ -920,6 +990,12 @@ object BuildGuiState()
         sessionMatches = L.N(session.Count),
         last = last == null ? null : new { chests = L.N(last.ChestsOpened), when = L.DateTimeShort(L.Shown(last.MatchStartUtc ?? last.AnalyzedAtUtc)), mode = Pretty.Playlist(last.Playlist) },
         squad = config.ShowSquadTotal && view.TeamChests > 0 ? new { total = L.N(view.SquadChests), team = L.N(view.TeamChests) } : null,
+        sync = SquadGui(view),
+        // Chests per minute played (bus jump to elimination): all matches, this session, the last match.
+        pace = Pace.Text(Pace.Of(matches)),
+        sessionPace = Pace.Of(session) is double sp ? Pace.Text(sp) : null,
+        lastPace = last?.ChestsPerMinute is double lp ? Pace.Text(lp) : null,
+        lastTime = last?.ActiveSeconds is int ls ? Pace.Duration(ls) : null,
         treasures = L.N(matches.Sum(m => m.TreasureFinds.Count)),
         matches = L.N(matches.Count),
         average = matches.Count > 0 ? ((double)view.CountedChests / matches.Count).ToString("F1", L.Culture) : "0",
@@ -1027,6 +1103,33 @@ object? RunGuiAction(string name, System.Text.Json.JsonElement value)
         case "showSquadTotal": config.ShowSquadTotal = Bool(); break;
         case "showSquadInReport": config.ShowSquadInReport = Bool(); store.SaveConfig(config); settingsChanged = false; break;
         case "showTeamInReport": config.ShowTeamTreasuresInReport = Bool(); store.SaveConfig(config); settingsChanged = false; break;
+        case "squadCreate":
+            config.SquadCode = SquadCode.Generate();
+            squad.Join(config.SquadCode);
+            ShareSquad();
+            result = new { code = config.SquadCode };
+            break;
+        case "squadJoin":
+            if (SquadCode.Normalize(Str()) is { } joined)
+            {
+                config.SquadCode = joined;
+                squad.Join(joined);
+                ShareSquad();
+                result = new { code = joined };
+            }
+            else
+            {
+                result = new { error = GuiPage.Texts()["squadBadCode"] };
+                settingsChanged = false;
+            }
+            break;
+        case "squadLeave": config.SquadCode = null; squad.Leave(); break;
+        case "squadServer":
+            config.SquadServer = string.IsNullOrWhiteSpace(Str()) ? null : SquadSync.CleanServer(Str());
+            squad.SetServer(config.SquadServer);
+            break;
+        case "squadHeadline": config.SquadHeadline = Bool(); break;
+        case "copySquadCode": if (config.SquadCode != null) CopyToClipboard(config.SquadCode); settingsChanged = false; break;
         case "language":
             if (L.Normalize(Str()) is { } code)
             {
@@ -1165,7 +1268,7 @@ static bool AcquireInstance(Mutex m, TimeSpan wait)
 static void UpdateOverlay(Store store, Config config, TrackerData d, MatchRecord? live, bool inProgress)
 {
     ReportWriter.OverlayStyle = config.OverlayStyle;
-    var view = OverlayModel.Build(Profiles.View(d, config), live, inProgress, config.ShowSquadTotal);
+    var view = OverlayModel.Build(Profiles.View(d, config), live, inProgress, config.ShowSquadTotal, config.SquadHeadline);
     ReportWriter.WriteOverlay(store, view);
     if (OperatingSystem.IsWindows() && NativeOverlay.IsRunning)
     {

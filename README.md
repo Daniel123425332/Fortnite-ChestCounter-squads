@@ -29,7 +29,7 @@ Fortnite can record a **replay file** of every match on your PC. Chest Counter r
 - ✅ **Only reads replay files**: the `.replay` files Fortnite writes to `%LOCALAPPDATA%\FortniteGame\Saved\Demos`. They are opened read-only and never modified.
 - ✅ **No game modification**: nothing in the Fortnite install folder is touched, no file is added or changed.
 - ✅ **No access to the game's memory**: the tool never reads, writes or injects anything into the Fortnite process. It does not interact with the running game at all.
-- ✅ **No data sent**: no login, no access to your Epic account, no telemetry. It only goes online to GitHub, to download: the treasure hunt data (weeks, odds, Treasure Hours, a few kilobytes at each start), the pictures of the treasure collection (once) and, unless you turn it off, a new version of the tool. Nothing is sent.
+- ✅ **No data sent unless you join a squad**: no login, no access to your Epic account, no telemetry. It goes online to GitHub, to download: the treasure hunt data (weeks, odds, Treasure Hours, a few kilobytes at each start), the pictures of the treasure collection (once) and, unless you turn it off, a new version of the tool. Only if you create or join a squad does it send your match results, encrypted, to the squad's relay (see [Squad sync](#squad-sync)).
 - ✅ **Nothing opened to the network**: the window shows a page that the counter serves to your PC only (`127.0.0.1`, with a random key).
 - ✅ **Lightweight**: runs at low priority (and in "efficiency mode" on Windows 11), sleeps between matches, and the window's display engine is stopped while the window is in the notification area.
 
@@ -55,9 +55,10 @@ Because Fortnite only writes the replay's decryption key when the match ends, ch
 
 ## The window
 
-Five tabs: **Home**, **Report**, **Overlay**, **Settings** and **Help**. At the top, your account and what the counter is doing (*Waiting for a match*, *Match in progress*, *Counting the chests…*).
+Six tabs: **Home**, **Squad**, **Report**, **Overlay**, **Settings** and **Help**. At the top, your account and what the counter is doing (*Waiting for a match*, *Match in progress*, *Counting the chests…*).
 
-- **Home**: your total, this session, your last match and your treasures, the buttons of the overlay and of the updates, and the activity (each match counted, or why one was skipped).
+- **Home**: the squad total (when you are in a squad), your total, this session, your last match, your chests per minute and your treasures, the buttons of the overlay and of the updates, and the activity (each match counted, or why one was skipped).
+- **Squad**: create or join a squad, its code, its members and the matches played together (see [Squad sync](#squad-sync)).
 - **Report**: all your statistics (see below).
 - **Overlay**: the in-game overlay and the page for OBS.
 - **Settings**: language, times (local or UTC, 12- or 24-hour clock), notification area, open with Fortnite, updates, replays folder.
@@ -92,12 +93,30 @@ Click the **pencil** of *Chests in total* (Home or Report) to add the chests you
 
 With this option, a tiny invisible process starts with Windows and checks every few seconds whether Fortnite is running. It reads nothing from the game: it only looks at the list of running programs. When Fortnite starts, it opens the counter minimized (the game keeps the screen). When Fortnite closes, the counter counts your last match, then closes 30 seconds later; **Keep the counter open** on the Home tab (or starting `ChestCounter.exe` again) keeps it open. Can be turned off at any time in **Settings**: the invisible process stops and is removed from the Windows startup. While the option is on, the invisible process keeps running after you quit the counter, so Windows refuses to delete or move `ChestCounter.exe`. Turn the option off first, or use **Help → Uninstall**.
 
+## Squad sync
+
+A replay only records what happens within about 150 m of the player who recorded it, so your replays miss most of the chests your squadmates open. If your squadmates run the counter too, sync your counters: each one counts its own player's chests and shares them with the others, and the **squad total** becomes exact.
+
+1. One of you opens the **Squad** tab and clicks **Create a squad**. A code shows up, like `K7QM-3XRD-9VBA-T2HP`.
+2. Give the code to your squadmates (chat, voice). Each of them opens the **Squad** tab of their own counter, types the code and clicks **Join**. Upper or lower case, spaces or dashes: all fine.
+3. Play. A few seconds after each match, each counter sends its count, and the others add it within a minute or so (even while you are still in your own match).
+
+A match counts for the squad when at least two members played it on the same team. Its total is every teammate's chests: a member's **own count** when their counter sent it, otherwise what the other members' replays saw of them (marked **≈**: it can be lower than the real number). Random teammates who are not in the squad count too, as seen in your replays. Solo matches of a member, or matches with random teammates only, are not in the squad total.
+
+The **Squad** tab shows the code, when the counter last synced, the squad total, this session, the last match, the squad's chests per minute, each member's chests (and how many of their matches they counted themselves), and the latest matches played together. In a squad, the squad total is the big number of the overlay and the home tab, and your own total stays right below it (**Squad total as the main number** turns that off). **Leave the squad** stops sharing and forgets the squadmates' matches; your own chests stay.
+
+**What is sent, and where.** Nothing is sent until you create or join a squad. For each match: its id, time, mode, your Epic name and id, your chests, your time played, your placement and the teammates seen in your replay (name, id, chests seen). It is encrypted with a key made from the squad code (AES-256-GCM) and sent to [ntfy.sh](https://ntfy.sh), a free public relay (no account), under a topic name that is also made from the code. The relay cannot read the messages and deletes them after 12 hours; a counter that was closed longer asks the others for the matches it missed (the counters that are open answer). Anyone with the code can read and write the squad's messages: keep it within the squad. Every member needs the same version of the counter. To use your own relay, run [ntfy](https://docs.ntfy.sh/install/) on a server and put its address in **Squad → Relay** (the same for the whole squad).
+
+## Chests per minute
+
+Your chests divided by the minutes you actually played: from the moment you jump out of the bus to your elimination, or to the end of the match. Time spent eliminated, waiting for a teammate to reboot you, does not count. It is shown on the home tab (all matches, this session, last match), on the overlay (next to your last match), in the report (overall, and a **/min** column in the latest matches) and in `matches.csv`. Matches analyzed by an older version have no time played until their replay is analyzed again (the replays still on your PC are analyzed again once, by 1.6.0).
+
 ## The overlay
 
 Just the figures, outlined like the game's own, with no background: put it under the minimap and it blends into the HUD.
 
-- **Big**: your **total** chests, with the golden chest. During a match, a **red dot** shows next to it (the match's chests are counted at the end).
-- **Last**: the chests of your last match, still shown during the next one.
+- **Big**: your **total** chests, with the golden chest (in a squad: the **squad total**, and a **You** line shows your own). During a match, a **red dot** shows next to it (the match's chests are counted at the end).
+- **Last**: the chests of your last match, still shown during the next one, and its chests per minute.
 - **Session**: the chests since the counter was started.
 - **★**: your treasures.
 
@@ -106,7 +125,7 @@ Just the figures, outlined like the game's own, with no background: put it under
 | **Ctrl+Shift+O** | Show / hide the overlay. Works anywhere, even in game. |
 | **Ctrl+Shift+L** | Lock / unlock. **Locked**: the mouse goes through it (best in game). **Unlocked**: a background shows, hold the left mouse button to move it, right-click to hide it. |
 
-To see it over the game, set Fortnite to **Windowed Fullscreen** (*Settings → Video → Window Mode*): in exclusive fullscreen, Windows cannot draw anything on top of the game. The **Overlay** tab turns it on or off and sets its style (HUD, or classic: a dark card with more details), its size and its opacity. **Show the squad total** adds a line with your chests + those of your teammates (off by default, and inaccurate: a chest a teammate opens more than 150 m away from you is not in your replays).
+To see it over the game, set Fortnite to **Windowed Fullscreen** (*Settings → Video → Window Mode*): in exclusive fullscreen, Windows cannot draw anything on top of the game. The **Overlay** tab turns it on or off and sets its style (HUD, or classic: a dark card with more details), its size and its opacity. Outside a synced squad, **Show the squad total** adds a line with your chests + those of your teammates seen in your replays (off by default, and inaccurate: a chest a teammate opens more than 150 m away from you is not in your replays; [Squad sync](#squad-sync) makes it exact).
 
 <p align="center"><img src="docs/overlay-tab-en.png" alt="Overlay tab" width="820"></p>
 
@@ -114,7 +133,7 @@ To see it over the game, set Fortnite to **Windowed Fullscreen** (*Settings → 
 
 ## The report
 
-The **Report** tab updates by itself after each match: total, matches, average, best match, treasures (and **1 treasure every N chests**), chests per day, chest types and where your treasures come from. The switch under the figures adds the **squad total** (off by default). The long parts fold: click their title to open them.
+The **Report** tab updates by itself after each match: the squad total (in a squad, with each member's chests and the squad matches), total, matches, average, chests per minute, best match, treasures (and **1 treasure every N chests**), chests per day, chest types and where your treasures come from. Outside a synced squad, the switch under the figures adds the squad total seen in your replays (off by default). The long parts fold: click their title to open them.
 
 <p align="center"><img src="docs/report-en.png" alt="Report tab" width="820"></p>
 
@@ -151,7 +170,8 @@ Everything is stored in `%APPDATA%\ChestCounter` (**Help → Open the data folde
 | File | Content |
 |---|---|
 | `data.json` | Your whole history. **Back it up** if you change PC. |
-| `config.json` | Your settings, your profile, the overlay position. |
+| `config.json` | Your settings, your profile, the overlay position, the squad code. |
+| `squad.json` | Your squadmates' matches, as received from the relay. |
 | `report.html` | The report, to open in a browser. |
 | `overlay.html` | Transparent overlay for OBS. |
 | `matches.csv` | One line per match, for Excel or Google Sheets. |

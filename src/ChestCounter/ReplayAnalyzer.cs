@@ -127,6 +127,12 @@ public sealed class ReplayAnalyzer : FortniteReplayReader.ReplayReader
     /// <summary>Containers the replay shows opened or destroyed (actor ids): the loot they dropped is explained.</summary>
     private readonly HashSet<uint> _openedContainers = new();
 
+    // Time actually played (chests per minute): when each pawn jumped from the bus, and when its channel closed (the
+    // recording player's own pawn is always relevant to it, so its channel only closes when it is eliminated).
+    private readonly Dictionary<uint, float> _busJump = new();
+    private readonly Dictionary<uint, float> _skydiveStart = new();
+    private readonly Dictionary<uint, float> _pawnGone = new();
+
     private static void Track(Dictionary<uint, List<Pt>> tracks, uint id, FVector? location, float minInterval)
     {
         if (location == null)
@@ -211,7 +217,7 @@ public sealed class ReplayAnalyzer : FortniteReplayReader.ReplayReader
     private readonly List<GrantEvent> _grants = new();
 
     /// <summary>Bump when the analysis changes so that existing replays are re-analyzed.</summary>
-    public const int CurrentVersion = 17; // 17 (1.5.1): closed chests broken without an instigator counted again
+    public const int CurrentVersion = 18; // 18 (1.6.0): time played (bus jump to elimination), for the chests per minute
 
     private static readonly bool ProbeDebug = Environment.GetEnvironmentVariable("CHESTCOUNTER_DEBUG") == "4";
 
@@ -484,6 +490,47 @@ public sealed class ReplayAnalyzer : FortniteReplayReader.ReplayReader
         _orphanChannels.Remove(channelIndex);
     }
 
+    protected override void OnChannelClosing(uint channelIndex, UChannel channel, ChannelCloseReason reason)
+    {
+        base.OnChannelClosing(channelIndex, channel, reason);
+        if (channel?.ActorId is uint actor && _pawnToPlayerState.ContainsKey(actor))
+        {
+            _pawnGone[actor] = Now;
+        }
+    }
+
+    /// <summary>
+    /// Seconds the target actually played: from the jump out of the bus (or the first skydive, for a match started in
+    /// the air) to the end, minus the time spent eliminated (waiting for a reboot). Each pawn of the target is one life:
+    /// it appears at the bus jump or the reboot, and its channel closes when it is eliminated (a pawn still there when
+    /// the recording stopped was alive until the end). The pawn of the warm-up island is gone before the bus: not counted.
+    /// Null when no jump was recorded.
+    /// </summary>
+    private int? ActiveSeconds(HashSet<uint> targetPawns, float replayEnd)
+    {
+        float? FirstOf(Dictionary<uint, float> times) => targetPawns.Where(times.ContainsKey).Select(p => (float?)times[p]).Min();
+        var start = FirstOf(_busJump) ?? FirstOf(_skydiveStart);
+        if (start == null)
+        {
+            return null;
+        }
+        var total = 0f;
+        foreach (var pawn in targetPawns)
+        {
+            var track = _pawnTrack.GetValueOrDefault(pawn);
+            var born = new[] { track is { Count: > 0 } ? track[0].T : (float?)null, _busJump.TryGetValue(pawn, out var b) ? b : null, _skydiveStart.TryGetValue(pawn, out var k) ? k : null }.Min();
+            var gone = _pawnGone.TryGetValue(pawn, out var g) ? g : replayEnd;
+            var from = Math.Max(born ?? start.Value, start.Value);
+            if (Environment.GetEnvironmentVariable("CHESTCOUNTER_DEBUG") == "time")
+            {
+                Console.Error.WriteLine($"DBG time pawn {pawn}: born={born:F1} bus={(_busJump.TryGetValue(pawn, out var bj) ? bj : -1):F1} gone={(_pawnGone.TryGetValue(pawn, out var gg) ? gg : -1):F1} end={replayEnd:F1} -> {Math.Max(0, gone - from):F0}s");
+            }
+            total += Math.Max(0, gone - from);
+        }
+        var seconds = (int)Math.Round(total);
+        return seconds >= 30 ? seconds : null;
+    }
+
     /// <summary>Extracts "DelilahPrize:dpid_item4" from the raw property bits (FString inside a struct).</summary>
     private static string? ReadPrizeId(DebuggingObject? raw)
     {
@@ -651,9 +698,18 @@ public sealed class ReplayAnalyzer : FortniteReplayReader.ReplayReader
                     {
                         _pawnToPlayerState[pawnId.Value] = ps;
                     }
+                    _pawnGone.Remove(pawnId.Value); // updated again: still in the match
                     if (pawn.ReplicatedMovement is { } pawnMove)
                     {
                         Track(_pawnTrack, pawnId.Value, pawnMove.Location, 0.5f);
+                    }
+                    if (pawn.bIsSkydivingFromBus == true)
+                    {
+                        _busJump.TryAdd(pawnId.Value, Now);
+                    }
+                    if (pawn.bIsSkydiving == true)
+                    {
+                        _skydiveStart.TryAdd(pawnId.Value, Now);
                     }
                 }
                 break;
@@ -1041,6 +1097,7 @@ public sealed class ReplayAnalyzer : FortniteReplayReader.ReplayReader
             AnalyzedAtUtc = DateTime.UtcNow,
             MatchStartUtc = replay.GameData?.UtcTimeStartedMatch ?? info?.Timestamp,
             DurationSeconds = info != null ? (int)(info.LengthInMs / 1000) : null,
+            ActiveSeconds = ActiveSeconds(targetPawns, info != null ? info.LengthInMs / 1000f : Now),
             Playlist = replay.GameData?.CurrentPlaylist,
             GameVersion = header?.Branch,
             PlayerName = target?.PlayerName,

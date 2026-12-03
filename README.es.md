@@ -29,7 +29,7 @@ Fortnite puede grabar un **archivo de repetición** de cada partida en tu PC. Ch
 - ✅ **Solo lee las repeticiones**: los archivos `.replay` que Fortnite escribe en `%LOCALAPPDATA%\FortniteGame\Saved\Demos`. Se abren en solo lectura y nunca se modifican.
 - ✅ **Ninguna modificación del juego**: no se toca nada en la carpeta de instalación de Fortnite, no se añade ni cambia ningún archivo.
 - ✅ **Ningún acceso a la memoria del juego**: la herramienta nunca lee, escribe ni inyecta nada en el proceso de Fortnite. No interactúa en absoluto con el juego en marcha.
-- ✅ **No se envía ningún dato**: sin inicio de sesión, sin acceso a tu cuenta de Epic, sin telemetría. Solo se conecta a GitHub, para descargar: los datos de la búsqueda del tesoro (semanas, probabilidades, horas del tesoro, unos pocos kilobytes en cada inicio), las imágenes de la colección de tesoros (una sola vez) y, salvo que lo desactives, una nueva versión de la herramienta. No se envía nada.
+- ✅ **No se envía ningún dato salvo en equipo**: sin inicio de sesión, sin acceso a tu cuenta de Epic, sin telemetría. Se conecta a GitHub, para descargar: los datos de la búsqueda del tesoro (semanas, probabilidades, horas del tesoro, unos pocos kilobytes en cada inicio), las imágenes de la colección de tesoros (una sola vez) y, salvo que lo desactives, una nueva versión de la herramienta. Solo si creas o te unes a un equipo, envía los resultados de tus partidas, cifrados, al relé del equipo (ver [Sincronización del equipo](#sincronización-del-equipo)).
 - ✅ **Nada abierto a la red**: la ventana muestra una página que el contador sirve solo a tu PC (`127.0.0.1`, con una clave aleatoria).
 - ✅ **Ligero**: funciona con prioridad baja (y en «modo de eficiencia» en Windows 11), duerme entre partidas, y el motor de visualización de la ventana se detiene cuando está en el área de notificación.
 
@@ -55,9 +55,10 @@ Como Fortnite solo escribe la clave de descifrado de la repetición al terminar 
 
 ## La ventana
 
-Cinco pestañas: **Inicio**, **Informe**, **Overlay**, **Ajustes** y **Ayuda**. Arriba, tu cuenta y lo que está haciendo el contador (*Esperando una partida*, *Partida en curso*, *Contando los cofres…*).
+Seis pestañas: **Inicio**, **Equipo**, **Informe**, **Overlay**, **Ajustes** y **Ayuda**. Arriba, tu cuenta y lo que está haciendo el contador (*Esperando una partida*, *Partida en curso*, *Contando los cofres…*).
 
-- **Inicio**: tu total, tu sesión, tu última partida y tus tesoros, los botones del overlay y de las actualizaciones, y la actividad (cada partida contada, o por qué se ignoró una).
+- **Equipo**: crear o unirse a un equipo, su código, sus miembros y las partidas jugadas juntos (ver [Sincronización del equipo](#sincronización-del-equipo)).
+- **Inicio**: el total del equipo (en un equipo), tu total, tu sesión, tu última partida, tus cofres por minuto y tus tesoros, los botones del overlay y de las actualizaciones, y la actividad (cada partida contada, o por qué se ignoró una).
 - **Informe**: todas tus estadísticas (ver más abajo).
 - **Overlay**: el overlay en el juego y la página para OBS.
 - **Ajustes**: idioma, horas (locales o UTC, reloj de 12 o 24 horas), área de notificación, abrir con Fortnite, actualizaciones, carpeta de repeticiones.
@@ -92,12 +93,30 @@ Haz clic en el **lápiz** de *Cofres en total* (Inicio o Informe) para añadir l
 
 Con esta opción, un pequeño proceso invisible se inicia con Windows y comprueba cada pocos segundos si Fortnite está abierto. No lee nada del juego: solo mira la lista de programas abiertos. Cuando se inicia Fortnite, abre el contador minimizado (el juego conserva la pantalla). Cuando se cierra Fortnite, el contador cuenta tu última partida y se cierra 30 segundos después; **Mantener el contador abierto** en el Inicio (o volver a abrir `ChestCounter.exe`) lo mantiene abierto. Se puede desactivar en cualquier momento en **Ajustes**: el proceso invisible se detiene y se quita del inicio de Windows. Mientras la opción está activada, el proceso invisible sigue funcionando después de cerrar el contador, así que Windows no deja borrar ni mover `ChestCounter.exe`. Desactiva antes la opción, o usa **Ayuda → Desinstalar**.
 
+## Sincronización del equipo
+
+Una repetición solo graba lo que pasa a unos 150 m del jugador que la grabó: tus repeticiones pierden la mayoría de los cofres que abren tus compañeros. Si tus compañeros también usan el contador, sincronizad vuestros contadores: cada uno cuenta los cofres de su jugador y los comparte con los demás, y el **total del equipo** pasa a ser exacto.
+
+1. Uno de vosotros abre la pestaña **Equipo** y hace clic en **Crear un equipo**. Aparece un código, como `K7QM-3XRD-9VBA-T2HP`.
+2. Da el código a tus compañeros (chat, voz). Cada uno abre la pestaña **Equipo** de su contador, escribe el código y hace clic en **Unirse**. Mayúsculas o minúsculas, espacios o guiones: todo vale.
+3. Jugad. Unos segundos después de cada partida, cada contador envía su recuento, y los demás lo suman en un minuto más o menos (incluso durante tu propia partida).
+
+Una partida cuenta para el equipo cuando al menos dos miembros la jugaron en el mismo equipo. Su total son los cofres de cada compañero: el **recuento propio** de un miembro cuando su contador lo envió, si no lo que las repeticiones de los demás miembros vieron de él (marcado **≈**: puede ser inferior al número real). Los compañeros aleatorios que no están en el equipo también cuentan, tal como se ven en tus repeticiones. Las partidas en solitario de un miembro, o solo con compañeros aleatorios, no están en el total del equipo.
+
+La pestaña **Equipo** muestra el código, la última sincronización, el total del equipo, la sesión, la última partida, los cofres por minuto del equipo, los cofres de cada miembro (y cuántas de sus partidas contó él mismo), y las últimas partidas jugadas juntos. En un equipo, el total del equipo es el número grande del overlay y del inicio, y tu propio total sigue justo debajo (**Total del equipo como número principal** lo desactiva). **Salir del equipo** deja de compartir y olvida las partidas de los compañeros; tus propios cofres se quedan.
+
+**Qué se envía, y adónde.** No se envía nada hasta que crees o te unas a un equipo. Por cada partida: su identificador, la hora, el modo, tu nombre e identificador de Epic, tus cofres, tu tiempo de juego, tu puesto y los compañeros vistos en tu repetición (nombre, identificador, cofres vistos). Se cifra con una clave sacada del código del equipo (AES-256-GCM) y se envía a [ntfy.sh](https://ntfy.sh), un relé público gratuito (sin cuenta), con un nombre de tema también sacado del código. El relé no puede leer los mensajes y los borra tras 12 horas; un contador que estuvo cerrado más tiempo pide a los demás las partidas que se perdió (los contadores abiertos responden). Quien tiene el código puede leer y escribir los mensajes del equipo: guárdalo en el equipo. Todos los miembros necesitan la misma versión del contador. Para usar tu propio relé, instala [ntfy](https://docs.ntfy.sh/install/) en un servidor y pon su dirección en **Equipo → Relé** (la misma para todo el equipo).
+
+## Cofres por minuto
+
+Tus cofres divididos entre los minutos realmente jugados: desde que saltas del autobús hasta tu eliminación, o hasta el final de la partida. El tiempo eliminado, esperando a que un compañero te reinicie, no cuenta. Se muestra en el inicio (todas las partidas, la sesión, la última partida), en el overlay (junto a tu última partida), en el informe (global, y una columna **/min** en las últimas partidas) y en `matches.csv`. Las partidas analizadas por una versión anterior no tienen tiempo de juego hasta que su repetición se analiza de nuevo (las repeticiones que siguen en tu PC se analizan de nuevo una vez con la 1.6.0).
+
 ## El overlay
 
 Solo las cifras, contorneadas como las del juego, sin fondo: colócalo bajo el minimapa y se integra en el HUD.
 
-- **En grande**: tu **total** de cofres, con el cofre dorado. Durante una partida, aparece un **punto rojo** a su lado (sus cofres se cuentan al final).
-- **Última**: los cofres de tu última partida, que siguen visibles durante la siguiente.
+- **En grande**: tu **total** de cofres, con el cofre dorado (en un equipo: el **total del equipo**, y una línea **Tú** muestra el tuyo). Durante una partida, aparece un **punto rojo** a su lado (sus cofres se cuentan al final).
+- **Última**: los cofres de tu última partida, que siguen visibles durante la siguiente, y sus cofres por minuto.
 - **Sesión**: los cofres desde que se abrió el contador.
 - **★**: tus tesoros.
 
@@ -106,7 +125,7 @@ Solo las cifras, contorneadas como las del juego, sin fondo: colócalo bajo el m
 | **Ctrl+Mayús+O** | Mostrar / ocultar el overlay. Funciona en cualquier sitio, incluso en el juego. |
 | **Ctrl+Mayús+L** | Bloquear / desbloquear. **Bloqueado**: el ratón lo atraviesa (lo mejor en el juego). **Desbloqueado**: aparece un fondo, mantén el clic izquierdo para moverlo, clic derecho para ocultarlo. |
 
-Para verlo encima del juego, pon Fortnite en **«Pantalla completa en ventana»** (*Ajustes → Vídeo → Modo ventana*): en pantalla completa exclusiva, Windows no puede mostrar nada encima del juego. La pestaña **Overlay** lo activa o desactiva y ajusta su estilo (HUD, o clásico: una tarjeta oscura con más detalles), su tamaño y su opacidad. **Mostrar el total del equipo** añade una línea con tus cofres + los de tus compañeros (desactivado por defecto, e impreciso: un cofre que un compañero abre a más de 150 m de ti no está en tus repeticiones).
+Para verlo encima del juego, pon Fortnite en **«Pantalla completa en ventana»** (*Ajustes → Vídeo → Modo ventana*): en pantalla completa exclusiva, Windows no puede mostrar nada encima del juego. La pestaña **Overlay** lo activa o desactiva y ajusta su estilo (HUD, o clásico: una tarjeta oscura con más detalles), su tamaño y su opacidad. Fuera de un equipo sincronizado, **Mostrar el total del equipo** añade una línea con tus cofres + los de tus compañeros vistos en tus repeticiones (desactivado por defecto, e impreciso: un cofre que un compañero abre a más de 150 m de ti no está en tus repeticiones; la [sincronización del equipo](#sincronización-del-equipo) lo hace exacto).
 
 <p align="center"><img src="docs/overlay-tab-es.png" alt="Pestaña Overlay" width="820"></p>
 
@@ -114,7 +133,7 @@ Para verlo encima del juego, pon Fortnite en **«Pantalla completa en ventana»*
 
 ## El informe
 
-La pestaña **Informe** se actualiza sola después de cada partida: total, partidas, media, récord, tesoros (y **1 tesoro cada N cofres**), cofres por día, tipos de cofres y de dónde vienen tus tesoros. El interruptor bajo las cifras añade el **total del equipo** (desactivado por defecto). Las partes largas se pliegan: haz clic en su título para abrirlas.
+La pestaña **Informe** se actualiza sola después de cada partida: el total del equipo (en un equipo, con los cofres de cada miembro y las partidas en equipo), total, partidas, media, cofres por minuto, récord, tesoros (y **1 tesoro cada N cofres**), cofres por día, tipos de cofres y de dónde vienen tus tesoros. Fuera de un equipo sincronizado, el interruptor bajo las cifras añade el total del equipo visto en tus repeticiones (desactivado por defecto). Las partes largas se pliegan: haz clic en su título para abrirlas.
 
 <p align="center"><img src="docs/report-es.png" alt="Pestaña Informe" width="820"></p>
 
@@ -151,7 +170,8 @@ Todo se guarda en `%APPDATA%\ChestCounter` (**Ayuda → Abrir la carpeta de dato
 | Archivo | Contenido |
 |---|---|
 | `data.json` | Todo tu historial. **Haz una copia** si cambias de PC. |
-| `config.json` | Tus ajustes, tu perfil, la posición del overlay. |
+| `config.json` | Tus ajustes, tu perfil, la posición del overlay, el código del equipo. |
+| `squad.json` | Las partidas de tus compañeros, recibidas del relé. |
 | `report.html` | El informe, para abrirlo en un navegador. |
 | `overlay.html` | Overlay transparente para OBS. |
 | `matches.csv` | Una línea por partida, para Excel o Google Sheets. |

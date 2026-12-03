@@ -15,7 +15,11 @@ public sealed record OverlayRow(string Label, string Value, bool Treasure = fals
 /// <param name="Current">Right counter (match in progress, or last match); null = "—".</param>
 /// <param name="CurrentLive">Right counter is the match in progress (green).</param>
 /// <param name="Badge">Header badge ("● EN DIRECT" / "● LIVE", "● PARTIE EN COURS" / "● MATCH IN PROGRESS") or null.</param>
-public sealed record OverlayView(string Total, string? Current, string CurrentCaption, bool CurrentLive, string? Badge, IReadOnlyList<OverlayRow> Rows, string Treasures = "0", string Session = "0", string? Last = null, string? Squad = null);
+/// <param name="Squad">The other total, on a row of its own (the squad's, or the player's own when the squad's is <see cref="Total"/>).</param>
+/// <param name="TotalCaption">What <see cref="Total"/> counts: "total" (the player's) or the squad.</param>
+/// <param name="SquadLabel">Label of the <see cref="Squad"/> row (null: "Squad").</param>
+/// <param name="Pace">Chests per minute of the last match (null when its time played is unknown).</param>
+public sealed record OverlayView(string Total, string? Current, string CurrentCaption, bool CurrentLive, string? Badge, IReadOnlyList<OverlayRow> Rows, string Treasures = "0", string Session = "0", string? Last = null, string? Squad = null, string TotalCaption = "total", string? SquadLabel = null, string? Pace = null);
 
 [SupportedOSPlatform("windows")]
 public static class NativeOverlay
@@ -29,7 +33,6 @@ public static class NativeOverlay
     private static IntPtr _fontHeader, _fontCaption, _fontLabel;
     private static IntPtr _brushBorder, _brushLine;
     private static string Header => L.T("COFFRES", "CHESTS", "COFRES");
-    private const string CaptionTotal = "total";
     private static Action<int, int>? _onMoved;
     private static Action<bool>? _onLockChanged;
     private static volatile bool _locked;
@@ -450,7 +453,7 @@ public static class NativeOverlay
             var headerW = TextWidth(hdc, _fontHeader, Header, out _headerH) + S(16) + (v.Badge != null ? TextWidth(hdc, _fontHeader, v.Badge, out _) : 0) + S(30);
 
             // Two counters side by side.
-            _col1W = Math.Max(TextWidth(hdc, _fontBig, v.Total, out _bigH), TextWidth(hdc, _fontCaption, CaptionTotal, out _captionH));
+            _col1W = Math.Max(TextWidth(hdc, _fontBig, v.Total, out _bigH), TextWidth(hdc, _fontCaption, v.TotalCaption, out _captionH));
             _col2W = Math.Max(TextWidth(hdc, _fontBig, v.Current ?? "—", out _), Math.Max(TextWidth(hdc, _fontCaption, v.CurrentCaption, out _), TextWidth(hdc, _fontCaption, OverlayModel.LastMatchCaption, out _)));
             var countersW = _col1W + S(ColGap) + _col2W;
 
@@ -570,7 +573,7 @@ public static class NativeOverlay
             var sep = new RECT { Left = x + _col1W + S(ColGap) / 2, Top = y + S(8), Right = x + _col1W + S(ColGap) / 2 + 1, Bottom = y + _bigH + _captionH };
             FillRect(hdc, ref sep, _brushLine);
             y += _bigH;
-            Text(hdc, _fontCaption, Rgb(130, 130, 142), CaptionTotal, x, y, x + _col1W + S(4), y + _captionH);
+            Text(hdc, _fontCaption, Rgb(130, 130, 142), v.TotalCaption, x, y, x + _col1W + S(4), y + _captionH);
             Text(hdc, _fontCaption, Rgb(130, 130, 142), v.CurrentCaption, x2, y, right + S(4), y + _captionH);
             y += _captionH + S(12);
 
@@ -598,14 +601,17 @@ public static class NativeOverlay
 
     // ---- "hud" style: figures only, outlined like the game's own HUD, right-aligned under the minimap -------------
     //
-    //  ● [chest] 3 934       total; the red dot while a match is in progress (gold while it is counted live)
-    //   Dernière • 14        last finished match, kept during the next one
+    //  ● [chest] 3 934       total (or the squad's); the red dot while a match is in progress (gold while it is counted live)
+    //   Last • 14 · 1.8/min  last finished match, kept during the next one, and its chests per minute
     //    Session • 83
+    //      Squad • 9 120     the other total (the squad's, or "You" when the squad's is the big number), when there is one
     //      [star] 36         treasures
 
     private sealed record HudRow(string Label, string Value);
 
-    private static HudRow StateRow(OverlayView v) => new(L.T("Dernière", "Last", "Última"), v.Last ?? "—");
+    private static HudRow StateRow(OverlayView v) => new(L.T("Dernière", "Last", "Última"), (v.Last ?? "—") + (v.Pace != null ? $" · {v.Pace}/min" : ""));
+
+    private static string ExtraLabel(OverlayView v) => v.SquadLabel ?? OverlayModel.SquadLabel;
 
     /// <summary>The figures of the match in progress are readable (its chests are already in the total).</summary>
     private static bool LiveFigures(OverlayView v) => v.CurrentLive && v.Current is { } cur && cur != "…";
@@ -630,7 +636,7 @@ public static class NativeOverlay
             {
                 TextWidth(hdc, _fontHudSmall, state.Label + Sep + state.Value, out _hudSmallH),
                 TextWidth(hdc, _fontHudSmall, sessionLabel + Sep + v.Session, out _),
-                v.Squad != null ? TextWidth(hdc, _fontHudSmall, OverlayModel.SquadLabel + Sep + v.Squad, out _) : 0,
+                v.Squad != null ? TextWidth(hdc, _fontHudSmall, ExtraLabel(v) + Sep + v.Squad, out _) : 0,
                 Sc(22) + TextWidth(hdc, _fontHudSmall, v.Treasures, out _),
             }.Max();
             // Room for the in-match dot is always kept: the overlay does not widen when a match starts.
@@ -820,7 +826,7 @@ public static class NativeOverlay
         y += rowH + Sc(2);
         if (v.Squad != null)
         {
-            LabelValue(hdc, OverlayModel.SquadLabel, v.Squad, left, right, y, rowH, white);
+            LabelValue(hdc, ExtraLabel(v), v.Squad, left, right, y, rowH, white);
             y += rowH + Sc(2);
         }
         var tw = TextWidth(hdc, _fontHudSmall, v.Treasures, out _);

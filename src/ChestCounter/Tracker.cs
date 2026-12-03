@@ -592,7 +592,8 @@ public sealed class Tracker
         Console.ForegroundColor = ConsoleColor.Yellow;
         var destroyed = m.Chests.Count(c => c.Destroyed);
         Console.Write(L.Count(m.ChestsOpened, "coffre", "chest", "cofre")
-            + (destroyed > 0 ? L.T($" (dont {L.Count(destroyed, "détruit", "", "")})", $" ({destroyed} destroyed)", $" ({L.Count(destroyed, "", "", "destruido")})") : ""));
+            + (destroyed > 0 ? L.T($" (dont {L.Count(destroyed, "détruit", "", "")})", $" ({destroyed} destroyed)", $" ({L.Count(destroyed, "", "", "destruido")})") : "")
+            + (m.ChestsPerMinute is double pace ? L.T($" · {Pace.Text(pace)}/min en {Pace.Duration(m.ActiveSeconds)} de jeu", $" · {Pace.Text(pace)}/min over {Pace.Duration(m.ActiveSeconds)} played", $" · {Pace.Text(pace)}/min en {Pace.Duration(m.ActiveSeconds)} de juego") : ""));
         Console.ResetColor();
         Console.WriteLine($"  →  total{L.T(" : ", ": ", ": ")}{L.N(total)}");
 
@@ -659,6 +660,10 @@ public sealed class Tracker
         {
             var avg = ((double)chests / matches.Count).ToString("F1", L.Culture);
             sb.Append(L.T($"   |   Moyenne : {avg} / partie", $"   |   Average: {avg} / match", $"   |   Media: {avg} / partida"));
+        }
+        if (Pace.Of(matches) is double pace)
+        {
+            sb.Append($"   |   {Pace.Text(pace)} {L.T("coffres/min", "chests/min", "cofres/min")}");
         }
 
         Console.ForegroundColor = ConsoleColor.Cyan;

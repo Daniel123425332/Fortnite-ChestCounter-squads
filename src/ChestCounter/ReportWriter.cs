@@ -98,7 +98,7 @@ public static class ReportWriter
             WriteAtomic(store.ReportPath, Report(config, view, Profiles.List(data)));
             // The OBS page keeps what the overlay shows (a match in progress stays "live"), in the chosen style.
             OverlayStyle = config.OverlayStyle;
-            WriteAtomic(store.OverlayPath, Overlay(LastOverlay ?? OverlayModel.Build(view, null, false, config.ShowSquadTotal)));
+            WriteAtomic(store.OverlayPath, Overlay(LastOverlay ?? OverlayModel.Build(view, null, false, config.ShowSquadTotal, config.SquadHeadline)));
             WriteAtomic(store.CsvPath, Csv(data));
         }
         catch (Exception ex)
@@ -139,7 +139,7 @@ public static class ReportWriter
         .who{font-size:15px;color:var(--muted);margin-top:4px}.who b{color:var(--ink2)}
         .muted{color:var(--muted)}
         h2{margin:0 0 10px;font-size:26px;line-height:1.2;color:var(--title)}
-        .tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+        .tiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
         .tile{background:var(--card);color:var(--cink);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
         .tile .v{font-size:36px;font-weight:700;line-height:1.1}
         .tile .l{font-size:13px;color:var(--cmuted)}
@@ -283,7 +283,14 @@ public static class ReportWriter
         .statsbar{display:flex;justify-content:flex-end;margin:-22px 0 -10px}
         .squadtile,.sq{display:none}
         body.showsquad .squadtile{display:flex}body.showsquad .sq{display:table-cell}
-        body.showsquad .tiles.hassquad{grid-template-columns:repeat(7,minmax(0,1fr))}
+        body.showsquad .tiles.hassquad{grid-template-columns:repeat(8,minmax(0,1fr))}
+        .squadband{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;background:#1f7f7a;color:#e8fbf8;border:2px solid #7fd3c9;border-radius:8px;padding:14px 18px}
+        .squadband .k{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#bdeee8}
+        .squadband .v{font-size:56px;font-weight:700;line-height:1;color:#fff}
+        .squadband .f{display:flex;flex-direction:column}.squadband .f b{font-size:26px;line-height:1.1}.squadband .f span{font-size:12px;color:#d4f3ef}
+        .squadband .chips{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}
+        .squadband .chip{padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.16);font-size:13px}.squadband .chip b{font-size:15px}
+        .est{color:var(--cmuted)}
         .fold .head h2{display:flex;align-items:center;gap:4px}
         .foldbtn{display:inline-flex;align-items:center;gap:10px;background:none;border:0;padding:4px 0;margin:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
         .foldbtn:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:4px}
@@ -402,9 +409,15 @@ public static class ReportWriter
         var totalChests = matches.Sum(m => m.ChestsOpened);
         // Shown as the total: counted chests + those added by hand. Averages and odds stay on the counted ones.
         var grandTotal = data.TotalChests;
-        // The squad total is shown only when asked, with the switch above the tiles (it is inaccurate: teammates far from
-        // the player are not in the replays).
-        var teamChests = data.TeamChests;
+        // Synced squad (the squadmates' counters send their own counts): exact, shown above the tiles, and it replaces the
+        // estimate from the player's replays. Otherwise that estimate is shown only when asked, with the switch above the
+        // tiles (it is inaccurate: teammates far from the player are not in the replays).
+        var synced = SquadStats.For(data);
+        var syncedOn = synced != null && synced.Mates > 0;
+        var squadBySession = syncedOn ? synced!.Matches.ToDictionary(m => m.SessionId) : new Dictionary<string, SquadMatch>();
+        var teamChests = syncedOn ? 0 : data.TeamChests;
+        var pace = Pace.Of(matches);
+        var lastPace = matches.FirstOrDefault()?.ChestsPerMinute;
         var avg = matches.Count > 0 ? (double)totalChests / matches.Count : 0;
         var best = matches.Count > 0 ? matches.Max(m => m.ChestsOpened) : 0;
         var treasures = matches.Sum(m => m.TreasureFinds.Count);
@@ -431,11 +444,13 @@ public static class ReportWriter
             <header><div class="brand">{ChestIcon}<div><h1 class="pirate">{title}</h1>{(player.Length > 0 ? $"<div class=\"who\"><b>{H(player)}</b></div>" : "")}</div></div>
             <span class="muted" style="font-size:13px">{updated}</span></header>
             {LoadingCard(progress)}{NoticeCards()}{ProfilesLine(profiles, player)}
+            {(syncedOn ? SquadBand(synced!) : "")}
             <section class="tiles{(teamChests > 0 ? " hassquad" : "")}">
               <div class="tile hero"><button type="button" class="editbtn" id="editchests" title="{H(L.T("Modifier mon nombre de coffres", "Edit my number of chests", "Modificar mi número de cofres"))}" aria-label="{H(L.T("Modifier mon nombre de coffres", "Edit my number of chests", "Modificar mi número de cofres"))}">{PencilIcon}</button><div class="k">{L.T("Coffres au total", "Chests in total", "Cofres en total")}</div><div class="v num">{grandTotal.ToString("N0", Fr)}</div><div class="l">{L.T($"ouverts ou détruits par toi · {session.ToString("N0", Fr)} depuis le lancement", $"opened or destroyed by you · {session.ToString("N0", Fr)} since the tool started", $"abiertos o destruidos por ti · {session.ToString("N0", Fr)} desde que se abrió")}{(data.ManualAdjust != 0 ? "<br>" + L.T($"dont {data.ManualAdjust.ToString("+#,0;-#,0", Fr)} ajoutés à la main", $"{data.ManualAdjust.ToString("+#,0;-#,0", Fr)} of them added by hand", $"de ellos, {data.ManualAdjust.ToString("+#,0;-#,0", Fr)} añadidos a mano") : "")}</div></div>
               {(teamChests > 0 ? Tile((grandTotal + teamChests).ToString("N0", Fr), L.T("total de l'équipe", "squad total", "total del equipo") + SquadInfo, L.T($"toi + {teamChests.ToString("N0", Fr)} par tes coéquipiers", $"you + {teamChests.ToString("N0", Fr)} by your teammates", $"tú + {teamChests.ToString("N0", Fr)} de tus compañeros")).Replace("<div class=\"tile\">", "<div class=\"tile squadtile\">") : "")}
               {Tile(matches.Count.ToString("N0", Fr), L.T("parties analysées", "matches analyzed", "partidas analizadas"))}
               {Tile(avg.ToString("0.0", Fr), L.T("coffres par partie", "chests per match", "cofres por partida"))}
+              {Tile(Pace.Text(pace), L.T("coffres par minute de jeu", "chests per minute played", "cofres por minuto de juego") + Info(PaceInfo), lastPace is double lp ? L.T($"dernière partie : {Pace.Text(lp)}", $"last match: {Pace.Text(lp)}", $"última partida: {Pace.Text(lp)}") : null)}
               {Tile(best.ToString("N0", Fr), L.T("record en une partie", "best match", "récord en una partida"))}
               {Tile(treasures.ToString("N0", Fr), L.T("trésors trouvés", "treasures found", "tesoros encontrados"),
                   (every > 0 ? L.T($"1 tous les {every.ToString("N0", Fr)} coffres", $"1 every {every.ToString("N0", Fr)} chests", $"1 cada {every.ToString("N0", Fr)} cofres") : null)
@@ -567,15 +582,29 @@ public static class ReportWriter
             sb.Append($"</table>{Pager("t-treasures")}</div>{FoldEnd}");
         }
 
+        // Matches played together (synced squad): every teammate's chests.
+        if (syncedOn && synced!.Matches.Count > 0)
+        {
+            sb.Append(FoldStart("squad", $"{L.T("Parties en équipe", "Squad matches", "Partidas en equipo")} · <span class=\"num\">{synced.Matches.Count.ToString("N0", Fr)}</span>", open: false));
+            sb.Append($"<div class=\"card\"><table id=\"t-squad\"><tr><th>{L.T("Date", "Date", "Fecha")}</th><th>{L.T("Mode", "Mode", "Modo")}</th><th>{L.T("Place", "Placement", "Puesto")}</th><th style=\"text-align:right\">{L.T("Coffres", "Chests", "Cofres")}</th><th style=\"text-align:right\">/min</th><th>{L.T("Joueurs", "Players", "Jugadores")}</th></tr>");
+            foreach (var m in synced.Matches)
+            {
+                var players = string.Join(" · ", m.Players.Where(p => p.IsMember || p.Chests > 0).Select(p => $"<span class=\"{(p.Exact ? "" : "est")}\"{(p.Exact ? "" : $" title=\"{H(SquadEstimateInfo)}\"")}>{(p.Exact ? "" : "≈")}{H(p.IsMe ? L.T("toi", "you", "tú") : p.Name)} <b class=\"num\">{p.Chests}</b></span>"));
+                sb.Append($"<tr class=\"r\"><td class=\"nw num items\">{L.DateTimeShort(L.Shown(m.Start))}</td><td>{H(Pretty.Playlist(m.Playlist))}</td><td class=\"nw num\">{(m.Placement is int pl ? H(L.Ordinal(pl)) : "")}</td><td class=\"n num big\">{m.Total}</td><td class=\"n num\">{Pace.Text(m.PerMinute)}</td><td class=\"items\">{players}</td></tr>");
+            }
+            var anyEstimate = synced.Matches.Any(m => m.Players.Any(p => !p.Exact && (p.IsMember || p.Chests > 0)));
+            sb.Append($"</table>{Pager("t-squad")}{(anyEstimate ? $"<p class=\"muted\" style=\"font-size:12px;margin:8px 0 0\">{H(SquadEstimateInfo)}</p>" : "")}</div>{FoldEnd}");
+        }
+
         // Latest matches.
         sb.Append(FoldStart("matches", $"{L.T("Dernières parties", "Latest matches", "Últimas partidas")} · <span class=\"num\">{matches.Count.ToString("N0", Fr)}</span>", open: false));
-        sb.Append($"<div class=\"card\"><table id=\"t-matches\"><tr><th>{L.T("Date", "Date", "Fecha")}</th><th>{L.T("Mode", "Mode", "Modo")}</th><th>{L.T("Place", "Placement", "Puesto")}</th><th style=\"text-align:right\">{L.T("Coffres", "Chests", "Cofres")}</th>{(teamChests > 0 ? $"<th class=\"sq\" style=\"text-align:right\">{H(OverlayModel.SquadLabel)}</th>" : "")}<th>{L.T("Trésor", "Treasure", "Tesoro")}</th></tr>");
+        sb.Append($"<div class=\"card\"><table id=\"t-matches\"><tr><th>{L.T("Date", "Date", "Fecha")}</th><th>{L.T("Mode", "Mode", "Modo")}</th><th>{L.T("Place", "Placement", "Puesto")}</th><th style=\"text-align:right\">{L.T("Coffres", "Chests", "Cofres")}</th><th style=\"text-align:right\" title=\"{H(PaceInfo)}\">/min</th>{(teamChests > 0 ? $"<th class=\"sq\" style=\"text-align:right\">{H(OverlayModel.SquadLabel)}</th>" : "")}{(syncedOn ? $"<th style=\"text-align:right\">{H(OverlayModel.SquadLabel)}</th>" : "")}<th>{L.T("Trésor", "Treasure", "Tesoro")}</th></tr>");
         foreach (var m in matches)
         {
             var treasure = string.Join("<br>", m.TreasureFinds.Select(f => $"<span class=\"{(f.FromGoldenChest ? "gold" : "star")}\">{(f.FromGoldenChest ? "★★" : "★")} {H(f.DisplayName)}</span>"))
                 + string.Concat(m.TeamTreasureFinds.Select((f, i) => $"<span class=\"team\">{(i == 0 && m.TreasureFinds.Count == 0 ? "" : "<br>")}{TeamIcon} ★ {H(f.DisplayName)}</span>"));
             var win = m.Placement == 1;
-            sb.Append($"<tr class=\"r\"><td class=\"nw num items\">{L.DateTimeShort(When(m))}</td><td>{H(Pretty.Playlist(m.Playlist))}</td><td class=\"nw num\"{(win ? " style=\"color:#b9821c;font-weight:700\"" : "")}>{H(Pretty.Placement(m))}</td><td class=\"n num big\">{m.ChestsOpened}{(m.VehicleChestsMissing ? $" <span class=\"warn\" title=\"{H(VehicleWarning)}\">⚠</span>" : "")}</td>{(teamChests > 0 ? $"<td class=\"n num sq\" title=\"{H(string.Join(", ", m.TeamChests.Where(x => x.Chests > 0).Select(x => $"{x.Name} {x.Chests}")))}\">{(m.TeamChests.Count > 0 ? "+" + m.TeamChestsOpened : "")}</td>" : "")}<td class=\"items\">{treasure}</td></tr>");
+            sb.Append($"<tr class=\"r\"><td class=\"nw num items\">{L.DateTimeShort(When(m))}</td><td>{H(Pretty.Playlist(m.Playlist))}</td><td class=\"nw num\"{(win ? " style=\"color:#b9821c;font-weight:700\"" : "")}>{H(Pretty.Placement(m))}</td><td class=\"n num big\">{m.ChestsOpened}{(m.VehicleChestsMissing ? $" <span class=\"warn\" title=\"{H(VehicleWarning)}\">⚠</span>" : "")}</td><td class=\"n num\" title=\"{H(Pace.Duration(m.ActiveSeconds))}\">{Pace.Text(m.ChestsPerMinute)}</td>{(syncedOn ? $"<td class=\"n num\" title=\"{H(squadBySession.TryGetValue(m.SessionId, out var sqm) ? SquadPlayersText(sqm) : "")}\">{(squadBySession.TryGetValue(m.SessionId, out var sqm2) ? sqm2.Total.ToString("N0", Fr) : "")}</td>" : "")}{(teamChests > 0 ? $"<td class=\"n num sq\" title=\"{H(string.Join(", ", m.TeamChests.Where(x => x.Chests > 0).Select(x => $"{x.Name} {x.Chests}")))}\">{(m.TeamChests.Count > 0 ? "+" + m.TeamChestsOpened : "")}</td>" : "")}<td class=\"items\">{treasure}</td></tr>");
         }
         sb.Append($"</table>{Pager("t-matches")}</div>");
         var blind = matches.Count(m => m.VehicleChestsMissing);
@@ -667,6 +696,31 @@ public static class ReportWriter
         $"""<section class="fold{(open ? "" : " closed")}" data-fold="{key}" data-open="{(open ? 1 : 0)}"><div class="head"><h2 class="pirate"><button type="button" class="foldbtn" aria-expanded="{(open ? "true" : "false")}"><span class="chev" aria-hidden="true"></span>{title}</button>{info}</h2>{right}</div><div class="foldbody">""";
 
     private const string FoldEnd = "</div></section>";
+
+    private static string PaceInfo => L.T("Coffres divisés par les minutes de jeu : du saut du bus à l'élimination (le temps passé éliminé en attendant d'être relancé ne compte pas).",
+        "Chests divided by the minutes played: from the bus jump to elimination (time spent eliminated waiting for a reboot does not count).",
+        "Cofres divididos entre los minutos de juego: del salto del autobús a la eliminación (el tiempo eliminado esperando un reinicio no cuenta).");
+
+    private static string SquadEstimateInfo => L.T("≈ vu dans le replay d'un coéquipier : son compteur n'a rien envoyé pour cette partie, le nombre peut être en dessous du vrai.",
+        "≈ seen in a squadmate's replay: their counter sent nothing for this match, the number can be below the real one.",
+        "≈ visto en la repetición de un compañero: su contador no envió nada para esta partida, el número puede ser inferior al real.");
+
+    private static string SquadPlayersText(SquadMatch m) => string.Join(", ", m.Players.Where(p => p.IsMember || p.Chests > 0).Select(p => $"{(p.Exact ? "" : "≈")}{(p.IsMe ? L.T("toi", "you", "tú") : p.Name)} {p.Chests}"));
+
+    /// <summary>The synced squad, above the tiles: its total (every member's own count), matches together, pace, members.</summary>
+    private static string SquadBand(SquadStats s)
+    {
+        var exact = s.Total > 0 ? (int)Math.Round(100.0 * s.ExactChests / s.Total) : 100;
+        var you = L.T("toi", "you", "tú");
+        var chips = string.Concat(s.Members.Select(m => $"<span class=\"chip\">{H(m.IsMe ? you : m.Name)} <b class=\"num\">{m.Chests.ToString("N0", Fr)}</b></span>"));
+        return $"""
+            <section class="squadband"><div><div class="k">{L.T("Coffres de l'équipe", "Squad chests", "Cofres del equipo")}</div><div class="v num">{s.Total.ToString("N0", Fr)}</div></div>
+            <div class="f"><b class="num">{s.Matches.Count.ToString("N0", Fr)}</b><span>{L.T("parties ensemble", "matches together", "partidas juntos")}</span></div>
+            <div class="f"><b class="num">{Pace.Text(s.PerMinute)}</b><span>{L.T("coffres / min de l'équipe", "squad chests / min", "cofres / min del equipo")}</span></div>
+            <div class="f"><b class="num">{exact} %</b><span>{L.T("comptés par chacun lui-même", "counted by each player themselves", "contados por cada jugador")}</span></div>
+            <div class="chips">{chips}</div></section>
+            """;
+    }
 
     /// <summary>A small pencil (edit), drawn with the current text color.</summary>
     public const string PencilIcon = """<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>""";
@@ -1244,8 +1298,8 @@ public static class ReportWriter
     private static string OverlayHud(OverlayView v)
     {
         // The last finished match stays during the next one; the red dot next to the total says a match is in progress.
-        var state = Row(L.T("Dernière", "Last", "Última"), v.Last ?? "—", "");
-        var squad = v.Squad != null ? Row(OverlayModel.SquadLabel, v.Squad, "") : "";
+        var state = Row(L.T("Dernière", "Last", "Última"), (v.Last ?? "—") + (v.Pace != null ? $" · {v.Pace}/min" : ""), "");
+        var squad = v.Squad != null ? Row(v.SquadLabel ?? OverlayModel.SquadLabel, v.Squad, "") : "";
         static string Row(string label, string value, string cls) =>
             $"<div class=\"r {cls}\"><span>{H(label)}</span>{(value.Length > 0 ? $"<span class=\"sep\">•</span><b>{H(value)}</b>" : "")}</div>";
         return $$"""
@@ -1301,7 +1355,7 @@ public static class ReportWriter
             </style></head><body><div class="box">
             <div class="head"><span>{{L.T("COFFRES", "CHESTS", "COFRES")}}</span>{{(v.Badge != null ? $"<span class=\"live\">{H(v.Badge)}</span>" : "")}}</div>
             <div class="counters">
-              <div><span class="big total">{{H(v.Total)}}</span><span class="cap">total</span></div>
+              <div><span class="big total">{{H(v.Total)}}</span><span class="cap">{{H(v.TotalCaption)}}</span></div>
               <div class="sep"></div>
               <div><span class="big {{(v.Current == null ? "none" : v.CurrentLive ? "cur" : "")}}">{{H(v.Current ?? "—")}}</span><span class="cap">{{H(v.CurrentCaption)}}</span></div>
             </div>
@@ -1313,7 +1367,7 @@ public static class ReportWriter
     public static string Csv(TrackerData data)
     {
         var sb = new StringBuilder();
-        sb.AppendLine(L.T("date;mode;joueur;place;joueurs;coffres;coffres_coequipiers;caisses_munitions;tresors;fichier", "date;mode;player;placement;players;chests;teammate_chests;ammo_boxes;treasures;file", "fecha;modo;jugador;puesto;jugadores;cofres;cofres_companeros;cajas_municion;tesoros;archivo"));
+        sb.AppendLine(L.T("date;mode;joueur;place;joueurs;coffres;coffres_coequipiers;caisses_munitions;tresors;fichier;secondes_de_jeu;coffres_par_minute", "date;mode;player;placement;players;chests;teammate_chests;ammo_boxes;treasures;file;seconds_played;chests_per_minute", "fecha;modo;jugador;puesto;jugadores;cofres;cofres_companeros;cajas_municion;tesoros;archivo;segundos_de_juego;cofres_por_minuto"));
 
         foreach (var m in Profiles.Counted(data).OrderBy(When))
         {
@@ -1321,7 +1375,8 @@ public static class ReportWriter
             sb.AppendLine(string.Join(";",
                 When(m).ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture),
                 Pretty.Playlist(m.Playlist), m.PlayerName, m.Placement, m.TotalPlayers,
-                m.ChestsOpened, m.TeamChestsOpened, m.AmmoBoxesOpened, t, m.ReplayFile));
+                m.ChestsOpened, m.TeamChestsOpened, m.AmmoBoxesOpened, t, m.ReplayFile,
+                m.ActiveSeconds, m.ChestsPerMinute is double cpm ? cpm.ToString("0.00", L.Culture) : ""));
         }
         return sb.ToString();
     }

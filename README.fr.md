@@ -29,7 +29,7 @@ Fortnite peut enregistrer un **fichier replay** de chaque partie sur ton PC. Le 
 - ✅ **Lit uniquement les replays** : les fichiers `.replay` que Fortnite écrit dans `%LOCALAPPDATA%\FortniteGame\Saved\Demos`. Ils sont ouverts en lecture seule, jamais modifiés.
 - ✅ **Aucune modification du jeu** : rien n'est touché dans le dossier d'installation de Fortnite, aucun fichier n'est ajouté ni changé.
 - ✅ **Aucun accès à la mémoire du jeu** : l'outil ne lit, n'écrit et n'injecte jamais rien dans le processus Fortnite. Il n'interagit pas du tout avec le jeu en cours.
-- ✅ **Aucune donnée envoyée** : pas de connexion, pas d'accès à ton compte Epic, pas de télémétrie. Il ne se connecte qu'à GitHub, pour télécharger : les données de la chasse au trésor (semaines, cotes, heures du trésor, quelques kilo-octets à chaque démarrage), les images de la collection de trésors (une seule fois) et, sauf si tu le désactives, une nouvelle version de l'outil. Rien n'est envoyé.
+- ✅ **Aucune donnée envoyée sauf en équipe** : pas de connexion, pas d'accès à ton compte Epic, pas de télémétrie. Il se connecte à GitHub, pour télécharger : les données de la chasse au trésor (semaines, cotes, heures du trésor, quelques kilo-octets à chaque démarrage), les images de la collection de trésors (une seule fois) et, sauf si tu le désactives, une nouvelle version de l'outil. Seulement si tu crées ou rejoins une équipe, il envoie tes résultats de parties, chiffrés, au relais de l'équipe (voir [Synchronisation d'équipe](#synchronisation-déquipe)).
 - ✅ **Rien d'ouvert sur le réseau** : la fenêtre affiche une page que le compteur sert à ton PC uniquement (`127.0.0.1`, avec une clé aléatoire).
 - ✅ **Léger** : tourne en priorité basse (et en « mode efficacité » sur Windows 11), dort entre les parties, et le moteur d'affichage de la fenêtre est arrêté quand elle est dans la zone de notification.
 
@@ -55,9 +55,10 @@ Comme Fortnite n'écrit la clé de déchiffrement du replay qu'à la fin de la p
 
 ## La fenêtre
 
-Cinq onglets : **Accueil**, **Rapport**, **Overlay**, **Réglages** et **Aide**. En haut, ton compte et ce que fait le compteur (*En attente d'une partie*, *Partie en cours*, *Comptage des coffres…*).
+Six onglets : **Accueil**, **Équipe**, **Rapport**, **Overlay**, **Réglages** et **Aide**. En haut, ton compte et ce que fait le compteur (*En attente d'une partie*, *Partie en cours*, *Comptage des coffres…*).
 
-- **Accueil** : ton total, ta session, ta dernière partie et tes trésors, les boutons de l'overlay et des mises à jour, et l'activité (chaque partie comptée, ou pourquoi une partie a été ignorée).
+- **Équipe** : créer ou rejoindre une équipe, son code, ses membres et les parties jouées ensemble (voir [Synchronisation d'équipe](#synchronisation-déquipe)).
+- **Accueil** : le total d'équipe (dans une équipe), ton total, ta session, ta dernière partie, tes coffres par minute et tes trésors, les boutons de l'overlay et des mises à jour, et l'activité (chaque partie comptée, ou pourquoi une partie a été ignorée).
 - **Rapport** : toutes tes statistiques (voir plus bas).
 - **Overlay** : l'overlay en jeu et la page pour OBS.
 - **Réglages** : langue, heures (locales ou UTC, sur 12 ou 24 heures), zone de notification, ouverture avec Fortnite, mises à jour, dossier des replays.
@@ -92,12 +93,30 @@ Clique sur le **crayon** de *Coffres au total* (Accueil ou Rapport) pour ajouter
 
 Avec cette option, un tout petit processus invisible démarre avec Windows et regarde toutes les quelques secondes si Fortnite est lancé. Il ne lit rien du jeu : il regarde seulement la liste des programmes ouverts. Quand Fortnite démarre, il ouvre le compteur réduit (le jeu garde l'écran). Quand Fortnite se ferme, le compteur compte ta dernière partie, puis se ferme 30 secondes plus tard ; **Garder le compteur ouvert** dans l'Accueil (ou relancer `ChestCounter.exe`) le garde ouvert. Désactivable à tout moment dans **Réglages** : le processus invisible s'arrête et est retiré du démarrage de Windows. Tant que l'option est active, le processus invisible continue de tourner après la fermeture du compteur : Windows refuse alors de supprimer ou déplacer `ChestCounter.exe`. Désactive d'abord l'option, ou utilise **Aide → Désinstaller**.
 
+## Synchronisation d'équipe
+
+Un replay n'enregistre que ce qui se passe à environ 150 m du joueur qui l'a enregistré : tes replays ratent donc la plupart des coffres que tes coéquipiers ouvrent. Si tes coéquipiers utilisent aussi le compteur, synchronisez vos compteurs : chacun compte les coffres de son joueur et les partage avec les autres, et le **total d'équipe** devient exact.
+
+1. L'un de vous ouvre l'onglet **Équipe** et clique sur **Créer une équipe**. Un code s'affiche, comme `K7QM-3XRD-9VBA-T2HP`.
+2. Donne le code à tes coéquipiers (chat, vocal). Chacun ouvre l'onglet **Équipe** de son compteur, tape le code et clique sur **Rejoindre**. Majuscules ou minuscules, espaces ou tirets : tout va.
+3. Jouez. Quelques secondes après chaque partie, chaque compteur envoie son compte, et les autres l'ajoutent en une minute environ (même pendant ta propre partie).
+
+Une partie compte pour l'équipe quand au moins deux membres l'ont jouée dans la même équipe. Son total, ce sont les coffres de chaque coéquipier : le **compte propre** d'un membre quand son compteur l'a envoyé, sinon ce que les replays des autres membres ont vu de lui (marqué **≈** : peut être en dessous du vrai nombre). Les coéquipiers aléatoires qui ne sont pas dans l'équipe comptent aussi, tels que vus dans tes replays. Les parties en solo d'un membre, ou avec seulement des coéquipiers aléatoires, ne sont pas dans le total d'équipe.
+
+L'onglet **Équipe** montre le code, la dernière synchronisation, le total d'équipe, la session, la dernière partie, les coffres par minute de l'équipe, les coffres de chaque membre (et combien de ses parties il a comptées lui-même), et les dernières parties jouées ensemble. Dans une équipe, le total d'équipe est le grand nombre de l'overlay et de l'accueil, et ton propre total reste juste en dessous (**Total de l'équipe en grand** le désactive). **Quitter l'équipe** arrête le partage et oublie les parties des coéquipiers ; tes propres coffres restent.
+
+**Ce qui est envoyé, et où.** Rien n'est envoyé tant que tu n'as ni créé ni rejoint d'équipe. Pour chaque partie : son identifiant, l'heure, le mode, ton pseudo et ton identifiant Epic, tes coffres, ton temps de jeu, ta place et les coéquipiers vus dans ton replay (pseudo, identifiant, coffres vus). C'est chiffré avec une clé tirée du code de l'équipe (AES-256-GCM) et envoyé à [ntfy.sh](https://ntfy.sh), un relais public gratuit (sans compte), sous un nom de sujet lui aussi tiré du code. Le relais ne peut pas lire les messages et les efface après 12 heures ; un compteur fermé plus longtemps demande aux autres les parties qu'il a manquées (les compteurs ouverts répondent). Qui a le code peut lire et écrire les messages de l'équipe : garde-le dans l'équipe. Tous les membres ont besoin de la même version du compteur. Pour utiliser ton propre relais, installe [ntfy](https://docs.ntfy.sh/install/) sur un serveur et mets son adresse dans **Équipe → Relais** (la même pour toute l'équipe).
+
+## Coffres par minute
+
+Tes coffres divisés par les minutes vraiment jouées : du saut du bus à ton élimination, ou à la fin de la partie. Le temps passé éliminé, en attendant qu'un coéquipier te relance, ne compte pas. Affiché dans l'accueil (toutes les parties, la session, la dernière partie), sur l'overlay (à côté de ta dernière partie), dans le rapport (global, et une colonne **/min** dans les dernières parties) et dans `matches.csv`. Les parties analysées par une version plus ancienne n'ont pas de temps de jeu tant que leur replay n'est pas réanalysé (les replays encore sur ton PC sont réanalysés une fois par la 1.6.0).
+
 ## L'overlay
 
 Juste les chiffres, contourés comme ceux du jeu, sans fond : place-le sous la minicarte et il se fond dans le HUD.
 
-- **En grand** : ton **total** de coffres, avec le coffre doré. Pendant une partie, un **point rouge** s'affiche à côté (ses coffres sont comptés à la fin).
-- **Dernière** : les coffres de ta dernière partie, toujours affichés pendant la suivante.
+- **En grand** : ton **total** de coffres, avec le coffre doré (dans une équipe : le **total d'équipe**, et une ligne **Toi** montre le tien). Pendant une partie, un **point rouge** s'affiche à côté (ses coffres sont comptés à la fin).
+- **Dernière** : les coffres de ta dernière partie, toujours affichés pendant la suivante, et ses coffres par minute.
 - **Session** : les coffres depuis le lancement du compteur.
 - **★** : tes trésors.
 
@@ -106,7 +125,7 @@ Juste les chiffres, contourés comme ceux du jeu, sans fond : place-le sous la m
 | **Ctrl+Maj+O** | Afficher / masquer l'overlay. Marche partout, même en jeu. |
 | **Ctrl+Maj+L** | Verrouiller / déverrouiller. **Verrouillé** : la souris passe au travers (idéal en jeu). **Déverrouillé** : un fond apparaît, maintiens le clic gauche pour le déplacer, clic droit pour le masquer. |
 
-Pour le voir par-dessus le jeu, mets Fortnite en **Plein écran fenêtré** (*Paramètres → Vidéo → Mode de fenêtre*) : en plein écran exclusif, Windows ne peut rien afficher par-dessus le jeu. L'onglet **Overlay** l'active ou le désactive et règle son style (HUD, ou classique : une carte sombre avec plus de détails), sa taille et son opacité. **Afficher le total d'équipe** ajoute une ligne avec tes coffres + ceux de tes coéquipiers (désactivé par défaut, et imprécis : un coffre ouvert par un coéquipier à plus de 150 m de toi n'est pas dans tes replays).
+Pour le voir par-dessus le jeu, mets Fortnite en **Plein écran fenêtré** (*Paramètres → Vidéo → Mode de fenêtre*) : en plein écran exclusif, Windows ne peut rien afficher par-dessus le jeu. L'onglet **Overlay** l'active ou le désactive et règle son style (HUD, ou classique : une carte sombre avec plus de détails), sa taille et son opacité. Hors d'une équipe synchronisée, **Afficher le total d'équipe** ajoute une ligne avec tes coffres + ceux de tes coéquipiers vus dans tes replays (désactivé par défaut, et imprécis : un coffre ouvert par un coéquipier à plus de 150 m de toi n'est pas dans tes replays ; la [synchronisation d'équipe](#synchronisation-déquipe) le rend exact).
 
 <p align="center"><img src="docs/overlay-tab-fr.png" alt="Onglet Overlay" width="820"></p>
 
@@ -114,7 +133,7 @@ Pour le voir par-dessus le jeu, mets Fortnite en **Plein écran fenêtré** (*Pa
 
 ## Le rapport
 
-L'onglet **Rapport** se met à jour tout seul après chaque partie : total, parties, moyenne, record, trésors (et **1 trésor tous les N coffres**), coffres par jour, types de coffres et provenance de tes trésors. L'interrupteur sous les chiffres ajoute le **total d'équipe** (désactivé par défaut). Les longues parties se replient : clique sur leur titre pour les ouvrir.
+L'onglet **Rapport** se met à jour tout seul après chaque partie : le total d'équipe (dans une équipe, avec les coffres de chaque membre et les parties en équipe), total, parties, moyenne, coffres par minute, record, trésors (et **1 trésor tous les N coffres**), coffres par jour, types de coffres et provenance de tes trésors. Hors d'une équipe synchronisée, l'interrupteur sous les chiffres ajoute le total d'équipe vu dans tes replays (désactivé par défaut). Les longues parties se replient : clique sur leur titre pour les ouvrir.
 
 <p align="center"><img src="docs/report-fr.png" alt="Onglet Rapport" width="820"></p>
 
@@ -151,7 +170,8 @@ Tout est stocké dans `%APPDATA%\ChestCounter` (**Aide → Ouvrir le dossier des
 | Fichier | Contenu |
 |---|---|
 | `data.json` | Tout ton historique. **Sauvegarde-le** si tu changes de PC. |
-| `config.json` | Tes réglages, ton profil, la position de l'overlay. |
+| `config.json` | Tes réglages, ton profil, la position de l'overlay, le code de l'équipe. |
+| `squad.json` | Les parties de tes coéquipiers, reçues du relais. |
 | `report.html` | Le rapport, à ouvrir dans un navigateur. |
 | `overlay.html` | Overlay transparent pour OBS. |
 | `matches.csv` | Une ligne par partie, pour Excel ou Google Sheets. |

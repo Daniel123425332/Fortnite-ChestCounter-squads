@@ -115,6 +115,16 @@ public static class L
         }
     }
 
+    /// <summary>"à l'instant", "5 min ago", "hace 3 h", or the date when it is older than a day.</summary>
+    public static string Ago(DateTime utc)
+    {
+        var d = DateTime.UtcNow - utc;
+        if (d < TimeSpan.FromMinutes(1)) return T("à l'instant", "just now", "ahora mismo");
+        if (d < TimeSpan.FromHours(1)) return T($"il y a {(int)d.TotalMinutes} min", $"{(int)d.TotalMinutes} min ago", $"hace {(int)d.TotalMinutes} min");
+        if (d < TimeSpan.FromDays(1)) return T($"il y a {(int)d.TotalHours} h", $"{(int)d.TotalHours} h ago", $"hace {(int)d.TotalHours} h");
+        return DateTimeShort(Shown(utc));
+    }
+
     /// <summary>Short date + time of a match ("05/11 22:54" / "5 Nov 10:54 PM"), of a moment already converted by <see cref="Shown"/>.</summary>
     public static string DateTimeShort(DateTime shown) => shown.ToString((En ? "d MMM " : "dd/MM ") + TimePattern(), Culture) + Zone;
 

@@ -131,6 +131,62 @@ public static class GuiPage
         ["quitConfirm"] = L.T("Arrêter le compteur ? Les parties jouées ensuite ne seront comptées qu'à sa prochaine ouverture.", "Stop the counter? Matches played afterwards are only counted when it is opened again.", "¿Detener el contador? Las partidas jugadas después solo se cuentan cuando se vuelva a abrir."),
         ["closed"] = L.T("Le compteur est arrêté. Tu peux fermer cette fenêtre.", "The counter is stopped. You can close this window.", "El contador está detenido. Puedes cerrar esta ventana."),
         ["offline"] = L.T("Le compteur ne répond plus (fermé ?). Relance ChestCounter.exe.", "The counter does not answer (closed?). Start ChestCounter.exe again.", "El contador no responde (¿cerrado?). Vuelve a abrir ChestCounter.exe."),
+        ["squadTab"] = L.T("Équipe", "Squad", "Equipo"),
+        ["pace"] = L.T("Coffres par minute", "Chests per minute", "Cofres por minuto"),
+        ["paceSub"] = L.T("de jeu (du saut du bus à l'élimination)", "played (bus jump to elimination)", "de juego (del salto del autobús a la eliminación)"),
+        ["paceLast"] = L.T("dernière partie {0} ({1} de jeu)", "last match {0} ({1} played)", "última partida {0} ({1} de juego)"),
+        ["paceSession"] = L.T("session {0}", "session {0}", "sesión {0}"),
+        ["squadHero"] = L.T("Coffres de l'équipe", "Squad chests", "Cofres del equipo"),
+        ["copyCode"] = L.T("Copier le code", "Copy the code", "Copiar el código"),
+        ["squadWhen"] = L.T("Partie", "Match", "Partida"),
+        ["squadMatchesCol"] = L.T("Parties", "Matches", "Partidas"),
+        ["squadIntro"] = L.T("Ton équipe utilise aussi le compteur ? Synchronisez-vous : chacun compte ses propres coffres et les envoie aux autres, et le total de l'équipe devient exact. Sans ça, ton replay ne voit pas les coffres que tes coéquipiers ouvrent à plus de 150 m de toi.",
+            "Does your squad use the counter too? Sync up: each of you counts your own chests and sends them to the others, and the squad total becomes exact. Without it, your replay does not see the chests your squadmates open more than 150 m away from you.",
+            "¿Tu equipo también usa el contador? Sincronizaos: cada uno cuenta sus propios cofres y los envía a los demás, y el total del equipo pasa a ser exacto. Sin esto, tu repetición no ve los cofres que tus compañeros abren a más de 150 m de ti."),
+        ["squadCreate"] = L.T("Créer une équipe", "Create a squad", "Crear un equipo"),
+        ["squadCreateHelp"] = L.T("Un code est créé : donne-le à tes coéquipiers.", "A code is created: give it to your squadmates.", "Se crea un código: dáselo a tus compañeros."),
+        ["squadJoin"] = L.T("Rejoindre", "Join", "Unirse"),
+        ["squadJoinHelp"] = L.T("Un coéquipier a déjà créé l'équipe ? Entre son code.", "A squadmate already created the squad? Enter their code.", "¿Un compañero ya creó el equipo? Introduce su código."),
+        ["squadBadCode"] = L.T("Ce n'est pas un code d'équipe (16 lettres et chiffres : XXXX-XXXX-XXXX-XXXX).", "That is not a squad code (16 letters and digits: XXXX-XXXX-XXXX-XXXX).", "Eso no es un código de equipo (16 letras y cifras: XXXX-XXXX-XXXX-XXXX)."),
+        ["squadCode"] = L.T("Code de l'équipe", "Squad code", "Código del equipo"),
+        ["squadCodeHelp"] = L.T("Donne-le à tes coéquipiers : ils l'entrent dans l'onglet Équipe de leur compteur. Garde-le dans l'équipe : qui a le code voit vos parties.",
+            "Give it to your squadmates: they enter it in the Squad tab of their counter. Keep it within the squad: whoever has the code sees your matches.",
+            "Dáselo a tus compañeros: lo introducen en la pestaña Equipo de su contador. Guárdalo en el equipo: quien tiene el código ve vuestras partidas."),
+        ["squadLeave"] = L.T("Quitter l'équipe", "Leave the squad", "Salir del equipo"),
+        ["squadLeaveConfirm"] = L.T("Quitter l'équipe ? Ton compteur arrête de partager tes parties et oublie celles de tes coéquipiers (tes propres coffres restent).",
+            "Leave the squad? Your counter stops sharing your matches and forgets your squadmates' ones (your own chests stay).",
+            "¿Salir del equipo? Tu contador deja de compartir tus partidas y olvida las de tus compañeros (tus propios cofres se quedan)."),
+        ["squadWaiting"] = L.T("En attente de tes coéquipiers : dès qu'ils rejoignent avec le code, ils apparaissent ici, et leurs coffres arrivent à la fin de chaque partie jouée ensemble.",
+            "Waiting for your squadmates: as soon as they join with the code they show up here, and their chests arrive at the end of each match played together.",
+            "Esperando a tus compañeros: en cuanto se unan con el código aparecen aquí, y sus cofres llegan al final de cada partida jugada juntos."),
+        ["squadSession"] = L.T("Session de l'équipe", "Squad session", "Sesión del equipo"),
+        ["squadPace"] = L.T("Coffres/min de l'équipe", "Squad chests/min", "Cofres/min del equipo"),
+        ["squadMembers"] = L.T("Membres", "Members", "Miembros"),
+        ["squadPlayer"] = L.T("Joueur", "Player", "Jugador"),
+        ["squadChests"] = L.T("Coffres", "Chests", "Cofres"),
+        ["squadOwn"] = L.T("Comptées par lui", "Counted by them", "Contadas por él"),
+        ["squadSeen"] = L.T("Dernier message", "Last message", "Último mensaje"),
+        ["squadRecent"] = L.T("Dernières parties ensemble", "Latest matches together", "Últimas partidas juntos"),
+        ["squadNone"] = L.T("Pas encore de partie ensemble.", "No match together yet.", "Aún no hay partidas juntos."),
+        ["squadEstimate"] = L.T("≈ vu dans le replay d'un coéquipier : son compteur n'a rien envoyé pour cette partie, le nombre peut être en dessous du vrai.",
+            "≈ seen in a squadmate's replay: their counter sent nothing for this match, the number can be below the real one.",
+            "≈ visto en la repetición de un compañero: su contador no envió nada para esta partida, el número puede ser inferior al real."),
+        ["squadExact"] = L.T("{0} % du total compté par chaque joueur lui-même", "{0}% of the total counted by each player themselves", "{0} % del total contado por cada jugador"),
+        ["squadSynced"] = L.T("Synchronisé {0}", "Synced {0}", "Sincronizado {0}"),
+        ["squadNever"] = L.T("Connexion au relais…", "Connecting to the relay…", "Conectando con el relé…"),
+        ["squadSending"] = L.T("{0} partie(s) en cours d'envoi", "sending {0} match(es)", "enviando {0} partida(s)"),
+        ["squadError"] = L.T("Synchronisation impossible : {0}. Nouvel essai dans un moment.", "Cannot sync: {0}. Trying again in a moment.", "No se puede sincronizar: {0}. Se reintentará en un momento."),
+        ["squadHeadline"] = L.T("Total de l'équipe en grand", "Squad total as the main number", "Total del equipo como número principal"),
+        ["squadHeadlineHelp"] = L.T("Sur l'overlay et l'accueil. Ton propre total reste affiché juste en dessous.", "On the overlay and the home tab. Your own total stays shown right below.", "En el overlay y el inicio. Tu propio total sigue mostrándose justo debajo."),
+        ["squadServer"] = L.T("Relais", "Relay", "Relé"),
+        ["squadServerHelp"] = L.T("Les compteurs de l'équipe échangent par ce relais ntfy (le même pour toute l'équipe). Change-le seulement pour un relais auto-hébergé ; vide = ntfy.sh.",
+            "Your squad's counters talk through this ntfy relay (the same for the whole squad). Only change it for a self-hosted relay; empty = ntfy.sh.",
+            "Los contadores del equipo se comunican por este relé ntfy (el mismo para todo el equipo). Cámbialo solo para un relé propio; vacío = ntfy.sh."),
+        ["squadPrivacy"] = L.T("Ce qui est partagé, pour chaque partie : son identifiant, l'heure, le mode, ton pseudo Epic, tes coffres, ton temps de jeu, ta place et les coéquipiers vus dans ton replay. C'est chiffré avec le code de l'équipe avant d'être envoyé au relais (ntfy.sh, gratuit, sans compte), qui ne peut pas le lire et l'efface après 12 heures. Rien n'est envoyé tant que tu n'as ni créé ni rejoint d'équipe.",
+            "What is shared, for each match: its id, time, mode, your Epic name, your chests, your time played, your placement and the teammates seen in your replay. It is encrypted with the squad code before it goes to the relay (ntfy.sh, free, no account), which cannot read it and deletes it after 12 hours. Nothing is sent until you create or join a squad.",
+            "Lo que se comparte, por cada partida: su identificador, la hora, el modo, tu nombre de Epic, tus cofres, tu tiempo de juego, tu puesto y los compañeros vistos en tu repetición. Se cifra con el código del equipo antes de ir al relé (ntfy.sh, gratuito, sin cuenta), que no puede leerlo y lo borra tras 12 horas. No se envía nada hasta que crees o te unas a un equipo."),
+        ["you"] = L.T("toi", "you", "tú"),
+        ["squadOpen"] = L.T("Voir l'équipe", "See the squad", "Ver el equipo"),
         ["footer"] = L.T("Fermer cette fenêtre ne coupe pas le compteur.", "Closing this window does not stop the counter.", "Cerrar esta ventana no detiene el contador."),
     };
 
@@ -205,6 +261,20 @@ public static class GuiPage
         .hidden{display:none!important}
         footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px dashed var(--gold);padding-top:12px;color:var(--muted);font-size:13px}
         .estimate{margin-top:8px;font-weight:600}
+        .tile.squadhero{grid-column:1/-1;background:var(--team);border-color:#7fd3c9;color:#e8fbf8}
+        .tile.squadhero .v{color:#fff}.tile.squadhero .l{color:#d4f3ef}
+        .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+        .chip{display:inline-flex;gap:6px;align-items:baseline;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.16);font-size:13px}
+        .chip b{font-size:15px}
+        .code{font:700 26px Consolas,"Cascadia Mono",monospace;letter-spacing:.06em;color:#7a4a1e;user-select:all}
+        table.st{width:100%;border-collapse:collapse;font-size:14px}
+        table.st th{text-align:left;color:var(--cmuted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+        table.st td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+        table.st tr:last-child td{border-bottom:none}
+        table.st .n{text-align:right;white-space:nowrap}
+        .who2{color:var(--cmuted);font-size:13px}
+        .est{color:var(--cmuted)}
+        .err{color:var(--warn);font-weight:600}
         .mtotal{font-weight:600;margin-bottom:6px}
         .mweek{display:flex;align-items:center;gap:8px;margin-top:8px;cursor:pointer}
         .mweek b{white-space:nowrap}
@@ -252,7 +322,7 @@ public static class GuiPage
         </div></div><div id="scroll"><main><div id="app"><p class="note">…</p></div><section id="activityPane" class="hidden"><h2 class="pirate"></h2><div class="card log"></div></section><section id="reportPane" class="hidden"><iframe id="rep" title="Report" scrolling="no"></iframe></section><div id="foot"></div></main></div>
         <dialog id="dlg" aria-labelledby="dlgT"><div class="dhead"><h2 class="pirate" id="dlgT"></h2><button type="button" class="dclose" id="dlgX">×</button></div><div id="dlgB"></div></dialog>
         <script>
-        const TOKEN='__TOKEN__';let S=null,tab=(()=>{const h=location.hash.slice(1);if(['home','report','overlay','settings','help'].includes(h))return h;try{return localStorage.getItem('cc-gui-tab')||'home'}catch(e){return 'home'}})(),estimate=null,stopped=false,copied=false;
+        const TOKEN='__TOKEN__';let S=null,tab=(()=>{const h=location.hash.slice(1);if(['home','squad','report','overlay','settings','help'].includes(h))return h;try{return localStorage.getItem('cc-gui-tab')||'home'}catch(e){return 'home'}})(),estimate=null,stopped=false,copied=false;
         const $=s=>document.querySelector(s);
         // In the counter's own window (?w=1): the title bar of the page, its buttons sent to the window.
         const host=window.chrome&&window.chrome.webview;let maximized=false;
@@ -274,14 +344,14 @@ public static class GuiPage
         function render(force){
           const T=S.txt;document.documentElement.lang=S.lang;
           const head=`<header><div class="brand"><svg width="44" height="44" viewBox="0 0 56 56" aria-hidden="true"><rect x="6" y="20" width="44" height="28" rx="4" fill="#7a4a1e" stroke="#e7b440" stroke-width="3"/><path d="M6 26 Q28 4 50 26" fill="#965d27" stroke="#e7b440" stroke-width="3"/><rect x="24" y="24" width="8" height="10" rx="2" fill="#e7b440"/></svg><div><h1 class="pirate">${esc(S.appName)}</h1><div class="who">${S.profiles.length>1?`<select aria-label="${esc(T.profile)}" title="${esc(T.profile)}" onchange="api('profile',this.value)">${S.profiles.map(p=>`<option value="${esc(p.key)}" ${p.key===S.profileKey?'selected':''}>${esc(p.name)} (${esc(p.matches)})</option>`).join('')}</select>`:`<span>${esc(S.player||'')}</span>`}<span>v${esc(S.version)}</span></div></div></div><span class="pill ${S.status.kind}"><i></i>${esc(S.status.text)}</span></header>
-          <nav>${['home','report','overlay','settings','help'].map(t=>`<button class="${t===tab?'on':''}" onclick="setTab('${t}')">${esc(T[t])}</button>`).join('')}</nav>`;
+          <nav>${['home','squad','report','overlay','settings','help'].map(t=>`<button class="${t===tab?'on':''}" onclick="setTab('${t}')">${esc(T[t==='squad'?'squadTab':t])}</button>`).join('')}</nav>`;
           if(!force&&busyHeader())return;
           if(!force&&busy()){$('#hdr').innerHTML=head;appHtml=null;return}
           // A click in progress (button pressed, not released yet): rebuilding now would replace its button and the click
           // would be lost. The next refresh, 2 s later, catches up.
           if(!force&&pressedAt&&Date.now()-pressedAt<3000)return;
           let v='';
-          if(tab==='home')v=home(T);else if(tab==='overlay')v=overlay(T);else if(tab==='settings')v=settings(T);else if(tab==='help')v=help(T);
+          if(tab==='home')v=home(T);else if(tab==='squad')v=squadView(T);else if(tab==='overlay')v=overlay(T);else if(tab==='settings')v=settings(T);else if(tab==='help')v=help(T);
           // Rebuilt only when something changed: the buttons stay the same elements between two refreshes.
           const app=`<div id="hdr">${head}</div>${notices(T)}<div id="view">${v}</div>`;
           if(force||app!==appHtml){$('#app').innerHTML=app;appHtml=app}
@@ -335,10 +405,13 @@ public static class GuiPage
           if(S.progress)h+=`<div class="card"><b>${esc(T.analyzing)} ${S.progress.done} / ${S.progress.total}</b><div class="bar"><i style="width:${Math.round(100*S.progress.done/Math.max(1,S.progress.total))}%"></i></div></div>`;
           if(S.whatsNew&&S.whatsNew.length)h+=`<div class="card"><h2 class="pirate" style="color:#7a4a1e">${esc(fmt(T.whatsNew,S.version))}</h2><ul>${S.whatsNew.map(n=>`<li>${esc(n)}</li>`).join('')}</ul><button class="b main" onclick="api('dismissWhatsNew')">${esc(T.ok)}</button></div>`;
           if(S.update)h+=`<div class="card"><h2 class="pirate">${esc(fmt(T.newVersion,S.update.version))}</h2><ul>${S.update.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul><button class="b main" onclick="api('installUpdate')">${esc(T.install)}</button></div>`;
-          h+=`<section class="tiles"><div class="tile hero"><button type="button" class="editbtn" onclick="openManual()" title="${esc(T.editChests)}" aria-label="${esc(T.editChests)}">__PENCIL__</button><div class="l">${esc(T.total)}</div><div class="v num">${esc(S.total)}</div><div class="l">${esc(T.totalSub)}${S.manual?'<br>'+esc(fmt(T.byHand,S.manualText.replace('+',''))):''}</div></div>
+          const sq=S.sync&&S.sync.code?S.sync:null,sqHead=sq&&sq.headline&&sq.mates>0;
+          h+=`<section class="tiles">${sqHead?squadHero(T,sq):''}<div class="tile hero"><button type="button" class="editbtn" onclick="openManual()" title="${esc(T.editChests)}" aria-label="${esc(T.editChests)}">__PENCIL__</button><div class="l">${esc(T.total)}</div><div class="v num">${esc(S.total)}</div><div class="l">${esc(T.totalSub)}${S.manual?'<br>'+esc(fmt(T.byHand,S.manualText.replace('+',''))):''}</div></div>
             <div class="tile"><div class="v num">${esc(S.session)}</div><div class="l">${esc(T.session)} · ${esc(S.sessionMatches)} ${esc(T.matches)}</div></div>
             <div class="tile"><div class="v num">${esc(S.last?S.last.chests:'—')}</div><div class="l">${esc(T.last)}${S.last?'<br>'+esc(S.last.when)+' · '+esc(S.last.mode):''}</div></div>
-            ${S.squad?`<div class="tile"><div class="v num">${esc(S.squad.total)}</div><div class="l">${esc(T.squad)}<span class="badge" title="${esc(T.inaccurateWhy)}">${esc(T.inaccurate)}</span><br>${esc(fmt(T.squadSub,S.squad.team))}</div></div>`:''}
+            ${!sq&&S.squad?`<div class="tile"><div class="v num">${esc(S.squad.total)}</div><div class="l">${esc(T.squad)}<span class="badge" title="${esc(T.inaccurateWhy)}">${esc(T.inaccurate)}</span><br>${esc(fmt(T.squadSub,S.squad.team))}</div></div>`:''}
+            ${sq&&!sqHead?`<div class="tile" style="cursor:pointer" onclick="setTab('squad')"><div class="v num">${esc(sq.mates>0?sq.total:'…')}</div><div class="l">${esc(T.squadHero)}<br>${esc(sq.mates>0?sq.summary:T.squadOpen)}</div></div>`:''}
+            <div class="tile"><div class="v num">${esc(S.pace)}</div><div class="l">${esc(T.pace)} ${esc(T.paceSub)}${S.lastPace?'<br>'+esc(fmt(T.paceLast,S.lastPace,S.lastTime)):''}${S.sessionPace?' · '+esc(fmt(T.paceSession,S.sessionPace)):''}</div></div>
             <div class="tile"><div class="v num">★ ${esc(S.treasures)}</div><div class="l">${esc(T.treasures)} · ${esc(S.matches)} ${esc(T.matches)} · ${esc(fmt(T.perMatch,S.average))}</div></div></section>`;
           h+=`<div class="actions"><button class="b main" onclick="setTab('report')">${esc(T.openReport)}</button>`;
           if(S.overlay.running)h+=`<button class="b" onclick="api('toggleOverlayVisible')">${esc(S.overlay.visible?T.hideOverlay:T.showOverlay)}</button><button class="b" onclick="api('toggleOverlayLock')">${esc(S.overlay.locked?T.unlock:T.lock)}</button>`;
@@ -346,12 +419,57 @@ public static class GuiPage
           h+='</div>';
           return h;
         }
+        // The squad: big number of the home tab (members and their chests under it).
+        function squadHero(T,sq){
+          return `<div class="tile hero squadhero" style="cursor:pointer" onclick="setTab('squad')"><div class="l">${esc(T.squadHero)}</div><div class="v num">${esc(sq.total)}</div><div class="l">${esc(sq.summary)} · ${esc(T.squadPace)} ${esc(sq.pace)}</div>
+            <div class="chips">${sq.members.map(m=>`<span class="chip">${esc(m.me?T.you:m.name)} <b class="num">${esc(m.chests)}</b></span>`).join('')}</div></div>`;
+        }
+        let squadMsg=null,codeCopied=false;
+        async function squadJoin(){const i=$('#sqcode');const r=await api('squadJoin',i?i.value:'');squadMsg=r&&r.error?r.error:null;render(true)}
+        async function squadCreate(){squadMsg=null;await api('squadCreate');render(true)}
+        async function squadLeave(){if(!confirm(S.txt.squadLeaveConfirm))return;squadMsg=null;await api('squadLeave')}
+        async function copyCode(){await api('copySquadCode');codeCopied=true;render(true);setTimeout(()=>{codeCopied=false;render(true)},2000)}
+        function squadStatus(T,sq){
+          if(sq.error)return `<span class="err">${esc(fmt(T.squadError,sq.error))}</span>`;
+          let s=sq.lastSync?fmt(T.squadSynced,sq.lastSync):T.squadNever;
+          if(sq.waiting)s+=' · '+fmt(T.squadSending,sq.waiting);
+          return esc(s);
+        }
+        function squadPlayers(T,m){return m.players.map(p=>`<span class="${p.exact?'':'est'}" title="${p.exact?'':esc(T.squadEstimate)}">${p.exact?'':'≈'}${esc(p.me?T.you:p.name)} <b class="num">${esc(p.chests)}</b></span>`).join(' · ')}
+        function squadView(T){
+          const sq=S.sync||{};
+          const relay=row(esc(T.squadServer),esc(T.squadServerHelp),`<div class="actions"><input type="text" id="sqserver" style="width:260px" value="${esc(sq.customServer?sq.server:'')}" placeholder="https://ntfy.sh"><button class="b" onclick="api('squadServer',$('#sqserver').value)">${esc(T.save)}</button></div>`);
+          if(!sq.code){
+            return `<div class="card"><p style="margin-top:0">${esc(T.squadIntro)}</p>
+              ${row(esc(T.squadCreate),esc(T.squadCreateHelp),`<button class="b main" onclick="squadCreate()">${esc(T.squadCreate)}</button>`)}
+              <div class="row"><div style="flex:1"><div class="t">${esc(T.squadJoin)}</div><div class="h">${esc(T.squadJoinHelp)}</div>
+              <div class="actions" style="margin-top:6px"><input type="text" id="sqcode" maxlength="24" style="width:260px;font-family:Consolas,monospace;text-transform:uppercase" placeholder="XXXX-XXXX-XXXX-XXXX" onkeydown="if(event.key==='Enter')squadJoin()"><button class="b main" onclick="squadJoin()">${esc(T.squadJoin)}</button></div>
+              ${squadMsg?`<div class="err" style="margin-top:6px">${esc(squadMsg)}</div>`:''}</div></div>
+              ${relay}
+              <p class="note" style="color:var(--cmuted);margin-bottom:0">${esc(T.squadPrivacy)}</p></div>`;
+          }
+          let h=`<div class="card"><div class="row"><div><div class="t">${esc(T.squadCode)}</div><div class="code">${esc(sq.code)}</div><div class="h">${esc(T.squadCodeHelp)}</div><div class="h">${squadStatus(T,sq)}</div></div>
+            <div class="actions"><button class="b main" onclick="copyCode()">${esc(codeCopied?T.copied:T.copyCode)}</button><button class="b danger" onclick="squadLeave()">${esc(T.squadLeave)}</button></div></div></div>`;
+          if(!sq.mates){h+=`<div class="card">${esc(T.squadWaiting)}</div>`}
+          h+=`<section class="tiles"><div class="tile hero squadhero"><div class="l">${esc(T.squadHero)}</div><div class="v num">${esc(sq.total)}</div><div class="l">${esc(sq.together)} · ${esc(fmt(T.squadExact,sq.exactShare))}</div></div>
+            <div class="tile"><div class="v num">${esc(sq.session)}</div><div class="l">${esc(T.squadSession)} · ${esc(sq.sessionMatches)} ${esc(T.matches)}</div></div>
+            <div class="tile"><div class="v num">${esc(sq.last?sq.last.total:'—')}</div><div class="l">${esc(T.last)}${sq.last?'<br>'+esc(sq.last.when)+' · '+esc(sq.last.mode):''}</div></div>
+            <div class="tile"><div class="v num">${esc(sq.pace)}</div><div class="l">${esc(T.squadPace)}</div></div></section>`;
+          h+=`<section><h2 class="pirate">${esc(T.squadMembers)}</h2><div class="card"><table class="st"><tr><th>${esc(T.squadPlayer)}</th><th class="n">${esc(T.squadChests)}</th><th class="n">${esc(T.squadMatchesCol)}</th><th class="n">${esc(T.squadOwn)}</th><th>${esc(T.squadSeen)}</th></tr>
+            ${sq.members.map(m=>`<tr><td>${esc(m.name)}${m.me?` <span class="who2">(${esc(T.you)})</span>`:''}</td><td class="n num"><b>${esc(m.chests)}</b></td><td class="n num">${m.matches}</td><td class="n num">${m.exact} / ${m.matches}</td><td class="who2">${esc(m.me?'':m.seen||'')}</td></tr>`).join('')}</table></div></section>`;
+          h+=`<section><h2 class="pirate">${esc(T.squadRecent)}</h2><div class="card">${sq.recent.length?`<table class="st"><tr><th>${esc(T.squadWhen)}</th><th class="n">${esc(T.squadChests)}</th><th class="n">/min</th><th>${esc(T.squadMembers)}</th></tr>
+            ${sq.recent.map(m=>`<tr><td class="who2" style="white-space:nowrap">${esc(m.when)}<br>${esc(m.mode)}${m.place?' · '+esc(m.place):''}</td><td class="n num"><b>${esc(m.total)}</b></td><td class="n num">${esc(m.pace||'—')}</td><td>${squadPlayers(T,m)}</td></tr>`).join('')}</table>
+            ${sq.recent.some(m=>m.players.some(p=>!p.exact))?`<p class="note" style="color:var(--cmuted);margin-bottom:0">${esc(T.squadEstimate)}</p>`:''}`:esc(T.squadNone)}</div></section>`;
+          h+=`<div class="card">${row(esc(T.squadHeadline),esc(T.squadHeadlineHelp),sw('sqh',sq.headline,'squadHeadline'))}${relay}</div>
+            <p class="note">${esc(T.squadPrivacy)}</p>`;
+          return h;
+        }
         function overlay(T){
           const o=S.overlay;
           let h=`<div class="card">${row(esc(T.inGame),esc(T.inGameHelp),sw('ov',o.show,'showOverlay'))}
             ${row(esc(T.style),'',sel('overlayStyle',o.style,[['hud',T.hud],['classic',T.classic]]))}
             ${o.show?row(esc(T.size),'',sel('overlaySize',o.size,o.sizes.map(x=>[x,x+' %'])))+row(esc(T.opacity),'',sel('overlayOpacity',o.opacity,o.opacities.map(x=>[x,x+' %']))):''}
-            ${row(esc(T.squadToggle)+`<span class="badge" title="${esc(T.inaccurateWhy)}">${esc(T.inaccurate)}</span>`,esc(T.squadHelp)+'<br>'+esc(T.inaccurateWhy),sw('sq',o.squad,'showSquadTotal'))}</div>
+            ${S.sync&&S.sync.code&&S.sync.mates>0?row(esc(T.squadHeadline),esc(T.squadHeadlineHelp),sw('sqh2',S.sync.headline,'squadHeadline')):row(esc(T.squadToggle)+`<span class="badge" title="${esc(T.inaccurateWhy)}">${esc(T.inaccurate)}</span>`,esc(T.squadHelp)+'<br>'+esc(T.inaccurateWhy),sw('sq',o.squad,'showSquadTotal'))}</div>
             <section><h2 class="pirate">${esc(T.obs)}</h2><div class="card"><span class="path">${esc(S.paths.overlay)}</span><p class="note" style="color:var(--cmuted)">${esc(T.obsSteps)}</p>
             <div class="actions"><button class="b main" onclick="copyObs()">${esc(copied?T.copied:T.copy)}</button><button class="b" onclick="window.open('/overlay?t='+TOKEN,'_blank')">${esc(T.preview)}</button></div></div></section>`;
           return h;
