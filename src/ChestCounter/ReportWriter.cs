@@ -1007,9 +1007,14 @@ public static class ReportWriter
             var scope = weekly
                 ? L.T("chance qu'il soit tombé pour toi cette semaine", "chance it dropped for you this week", "probabilidad de que te haya tocado esta semana")
                 : L.T("chance qu'il soit tombé pour toi cette saison", "chance it dropped for you this season", "probabilidad de que te haya tocado esta temporada");
-            var line = L.T($"Chaque coffre : {OneIn(odds.OneIn)} · {N(c.Chests)} coffres {(weekly ? "cette semaine" : "cette saison")}",
-                $"Each chest: {OneIn(odds.OneIn)} · {N(c.Chests)} chests {(weekly ? "this week" : "this season")}",
-                $"Cada cofre: {OneIn(odds.OneIn)} · {N(c.Chests)} cofres {(weekly ? "esta semana" : "esta temporada")}");
+            // Chests of a Treasure Hour weigh their boost (20 chests at ×3 count as 60): the same chance at the normal odds.
+            var weighted = (int)Math.Round(c.Average * odds.OneIn);
+            var asIf = weighted > c.Chests
+                ? L.T($" · comptent comme {N(weighted)} avec les heures du trésor", $" · count as {N(weighted)} with Treasure Hours", $" · cuentan como {N(weighted)} con las horas del tesoro")
+                : "";
+            var line = L.T($"Chaque coffre : {OneIn(odds.OneIn)} · {N(c.Chests)} coffres {(weekly ? "cette semaine" : "cette saison")}{asIf}",
+                $"Each chest: {OneIn(odds.OneIn)} · {N(c.Chests)} chests {(weekly ? "this week" : "this season")}{asIf}",
+                $"Cada cofre: {OneIn(odds.OneIn)} · {N(c.Chests)} cofres {(weekly ? "esta semana" : "esta temporada")}{asIf}");
             var extra = new StringBuilder();
             if (weekly)
             {
@@ -1023,8 +1028,8 @@ public static class ReportWriter
             else
             {
                 var half = TreasureCatalog.ChestsFor(odds.OneIn, 0.5);
-                var progress = Math.Clamp(c.Chests * 100.0 / half, 0.8, 100).ToString("F1", CultureInfo.InvariantCulture);
-                extra.Append($"<div class=\"halfway\"><div class=\"hrow\"><span>{L.T("Vers une chance sur deux", "Halfway to a 50/50 chance", "Hacia una probabilidad del 50 %")}</span><span><b>{N(c.Chests)}</b> / {N((int)Math.Min(int.MaxValue, half))} {L.T("coffres", "chests", "cofres")}</span></div><span class=\"cbar wide\"><i class=\"gold\" style=\"width:{progress}%\"></i></span></div>");
+                var progress = Math.Clamp(weighted * 100.0 / half, 0.8, 100).ToString("F1", CultureInfo.InvariantCulture);
+                extra.Append($"<div class=\"halfway\"><div class=\"hrow\"><span>{L.T("Vers une chance sur deux", "Halfway to a 50/50 chance", "Hacia una probabilidad del 50 %")}</span><span><b>{N(weighted)}</b> / {N((int)Math.Min(int.MaxValue, half))} {L.T("coffres", "chests", "cofres")}</span></div><span class=\"cbar wide\"><i class=\"gold\" style=\"width:{progress}%\"></i></span></div>");
             }
             var projection = Projection(odds, c, weekly);
             if (projection.Length > 0)
