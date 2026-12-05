@@ -554,7 +554,7 @@ public static class ReportWriter
         }
         sb.Append("</section></div>");
 
-        sb.Append(ChancesSection(grandTotal, matches, data.ManualEntries));
+        sb.Append(ChancesSection(grandTotal, matches, data.ManualEntries, squadBySession));
         sb.Append(SeenSection(matches));
         sb.Append(CollectionSection(matches, data.ObtainedIds));
 
@@ -889,8 +889,11 @@ public static class ReportWriter
     /// bling, jam track, loading screen) count the chests of the week shown only: a chest only gives that week's item.
     /// Pirate Shop Access and gizmos count every chest of the hunt. The weekly ones over the whole season and the way
     /// it is computed are in two folded parts at the bottom.
+    /// The treasure hunt shares every treasure with the whole team, so the chests of the player's teammates count too:
+    /// their own counts in a synced squad (<paramref name="squad"/>), else the chests the player's replay saw them open.
     /// </summary>
-    private static string ChancesSection(int chests, IReadOnlyList<MatchRecord> matches, IReadOnlyList<ManualEntry> manualEntries)
+    private static string ChancesSection(int chests, IReadOnlyList<MatchRecord> matches, IReadOnlyList<ManualEntry> manualEntries,
+        IReadOnlyDictionary<string, SquadMatch> squad)
     {
         var now = DateTime.UtcNow;
         if (now >= TreasureCatalog.Weeks[^1].To.AddDays(14))
@@ -902,10 +905,21 @@ public static class ReportWriter
         static DateTime Start(MatchRecord m) => DateTime.SpecifyKind(m.MatchStartUtc ?? m.AnalyzedAtUtc, DateTimeKind.Utc).ToUniversalTime();
         // When each counted chest was opened (UTC): a chest of a Treasure Hour counts with the boosted odds.
         var chestTimes = matches.SelectMany(m => m.Chests.Select(c => Start(m).AddSeconds(c.TimeSeconds))).ToList();
+        // The teammates' chests of each match: their exact counts in a synced squad (random teammates as seen), else what
+        // the player's replay saw. Their times are not known: spread evenly over the match (enough for Treasure Hours).
+        static int Mates(MatchRecord m, IReadOnlyDictionary<string, SquadMatch> squad) =>
+            squad.TryGetValue(m.SessionId, out var s) ? s.Players.Where(p => !p.IsMe).Sum(p => p.Chests) : m.TeamChestsOpened;
+        var teamTimes = matches.SelectMany(m =>
+        {
+            var n = Mates(m, squad);
+            double length = m.DurationSeconds is int d && d > 0 ? d : m.ActiveSeconds ?? 600;
+            return Enumerable.Range(0, Math.Max(0, n)).Select(k => Start(m).AddSeconds((k + 0.5) * length / n));
+        }).ToList();
         // Chests opened before the treasure hunt could not give a treasure.
         var huntStart = TreasureCatalog.HuntStart;
         var huntEnd = TreasureCatalog.Weeks[^1].To;
-        var huntTimes = chestTimes.Where(t => t >= huntStart).OrderBy(t => t).ToList();
+        var huntTimes = chestTimes.Concat(teamTimes).Where(t => t >= huntStart).OrderBy(t => t).ToList();
+        var teamHunt = teamTimes.Count(t => t >= huntStart);
         // Added by hand (the pencil): no date, so normal odds, and in a week only when the player ticked "Opened this
         // week" (they are in the season too). A negative adjustment removes chests from the season (its boosts are then
         // unknown).
@@ -913,6 +927,7 @@ public static class ReportWriter
         var seasonChests = Math.Max(0, huntTimes.Count + manual);
         var week = TreasureCatalog.ShownWeek(now);
         var weekTimes = week == null ? new List<DateTime>() : huntTimes.Where(t => t >= week.From && t < week.To).ToList();
+        var weekTeam = week == null ? 0 : teamTimes.Count(t => t >= week.From && t < week.To);
         var weekManual = week == null ? 0 : Math.Max(0, manualEntries.Where(e => e.WeekFromUtc == week.From).Sum(e => e.Chests));
         var weekChests = weekTimes.Count + weekManual;
         var boosted = huntTimes.Count(t => TreasureCatalog.Boost(TreasureCatalog.GoldOutfit, t) > 1);
@@ -975,9 +990,9 @@ public static class ReportWriter
         sb.Append(FoldStart("chances", L.T("Tes chances", "Your chances", "Tus probabilidades"), open: true, Info(info)));
         sb.Append(TreasureHourBanner());
         sb.Append($"<p class=\"ch-intro\">{L.T(
-            "Chaque coffre est un nouveau tirage : tes chances ne s'accumulent pas. Ces chiffres montrent la chance qu'un trésor soit <b>déjà tombé pour toi au moins une fois</b>, avec les coffres que tu as ouverts.",
-            "Every chest is a fresh roll: your odds don't build up. These numbers show the chance a treasure has <b>already dropped for you at least once</b>, from the chests you've opened.",
-            "Cada cofre es una tirada nueva: tus probabilidades no se acumulan. Estas cifras muestran la probabilidad de que un tesoro <b>ya te haya tocado al menos una vez</b>, con los cofres que has abierto.")}</p>");
+            "Chaque coffre est un nouveau tirage : tes chances ne s'accumulent pas. Ces chiffres montrent la chance qu'un trésor soit <b>déjà tombé pour toi au moins une fois</b>, avec les coffres ouverts par toi et tes coéquipiers : chaque trésor de la chasse est partagé avec toute l'équipe.",
+            "Every chest is a fresh roll: your odds don't build up. These numbers show the chance a treasure has <b>already dropped for you at least once</b>, from the chests you and your teammates opened: every treasure of the hunt is shared with the whole team.",
+            "Cada cofre es una tirada nueva: tus probabilidades no se acumulan. Estas cifras muestran la probabilidad de que un tesoro <b>ya te haya tocado al menos una vez</b>, con los cofres abiertos por ti y tus compañeros: cada tesoro de la búsqueda se comparte con todo el equipo.")}</p>");
 
         // ---- The two rarest: the gold outfit of the week and Pirate Shop Access (all season).
         string Card(string kind)
@@ -1047,7 +1062,7 @@ public static class ReportWriter
             var leaves = now < week.To
                 ? $" · {L.T("part", "leaves", "se va")} {TimeEl(week.To, "dayTime")}</div></div><div class=\"cdbox\"><span class=\"cdl\">{L.T("Part dans", "Leaves in", "Se va en")}</span>{Countdown(week.To)}</div></div>"
                 : "</div></div></div>";
-            sb.Append($"<div class=\"cgroup\"><div class=\"ghead\">{Tag(true)}<div><div class=\"gt\">{L.T("Semaine", "Week", "Semana")} {week.Number} · {H(week.Title)}</div><div class=\"gs\"><b>{L.Count(weekChests, "coffre", "coffres", "chest", "chests", "cofre", "cofres")}</b> {L.T("cette semaine", "this week", "esta semana")}{(weekManual > 0 ? L.T($", dont {N(weekManual)} ajoutés à la main", $", including {N(weekManual)} added by hand", $", incluidos {N(weekManual)} añadidos a mano") : "")}{leaves}");
+            sb.Append($"<div class=\"cgroup\"><div class=\"ghead\">{Tag(true)}<div><div class=\"gt\">{L.T("Semaine", "Week", "Semana")} {week.Number} · {H(week.Title)}</div><div class=\"gs\"><b>{L.Count(weekChests, "coffre", "coffres", "chest", "chests", "cofre", "cofres")}</b> {L.T("cette semaine", "this week", "esta semana")}{(weekTeam > 0 ? L.T($", dont {N(weekTeam)} par tes coéquipiers", $", {N(weekTeam)} of them by your teammates", $", {N(weekTeam)} de ellos de tus compañeros") : "")}{(weekManual > 0 ? L.T($", dont {N(weekManual)} ajoutés à la main", $", including {N(weekManual)} added by hand", $", incluidos {N(weekManual)} añadidos a mano") : "")}{leaves}");
             sb.Append($"<div class=\"card tcard\"><table class=\"ctable\">{head}");
             foreach (var odds in TreasureCatalog.Odds.Where(o => o.Weekly && o.Kind != TreasureCatalog.GoldOutfit))
             {
@@ -1056,8 +1071,9 @@ public static class ReportWriter
             sb.Append("</table></div></div>");
         }
 
+        var byTeam = teamHunt > 0 ? L.T($", dont {N(teamHunt)} par tes coéquipiers", $", {N(teamHunt)} of them by your teammates", $", {N(teamHunt)} de ellos de tus compañeros") : "";
         var byHand = manual > 0 ? L.T($", dont {N(manual)} ajoutés à la main", $", including {N(manual)} added by hand", $", incluidos {N(manual)} añadidos a mano") : "";
-        sb.Append($"<div class=\"cgroup\"><div class=\"ghead\">{Tag(false)}<div><div class=\"gt\">{L.T("Toute la saison", "All season", "Toda la temporada")}</div><div class=\"gs\"><b>{L.Count(seasonChests, "coffre", "coffres", "chest", "chests", "cofre", "cofres")}</b> {L.T("depuis le début de la chasse", "since the hunt started", "desde el inicio de la búsqueda")} ({TimeEl(huntStart, "date")}){byHand}</div></div></div>");
+        sb.Append($"<div class=\"cgroup\"><div class=\"ghead\">{Tag(false)}<div><div class=\"gt\">{L.T("Toute la saison", "All season", "Toda la temporada")}</div><div class=\"gs\"><b>{L.Count(seasonChests, "coffre", "coffres", "chest", "chests", "cofre", "cofres")}</b> {L.T("depuis le début de la chasse", "since the hunt started", "desde el inicio de la búsqueda")} ({TimeEl(huntStart, "date")}){byTeam}{byHand}</div></div></div>");
         sb.Append($"<div class=\"card tcard\"><table class=\"ctable\">{head}");
         foreach (var odds in TreasureCatalog.Odds.Where(o => !o.Weekly && o.Kind != TreasureCatalog.PirateShop))
         {
@@ -1091,9 +1107,9 @@ public static class ReportWriter
         string Link(string url, string text) => $"<a href=\"{H(url)}\" target=\"_blank\" rel=\"noopener\">{H(text)}</a>";
         sb.Append($"<details class=\"cmore\"><summary>{L.T("Comment c'est calculé ?", "How is this calculated?", "¿Cómo se calcula?")}</summary><ul>");
         sb.Append(L.T(
-            $"<li><b>Chaque coffre est indépendant.</b> Un écran de chargement, c'est {OneIn(Odds(TreasureCatalog.LoadingScreen).OneIn)} à chaque coffre, peu importe combien tu en as ouvert.</li><li><b>Chance de l'avoir eu</b> = 1 − (1 − 1/X)<sup>coffres</sup>. Elle se rapproche de 100 % sans jamais l'atteindre.</li><li><b>Hebdo</b> : ces trésors changent chaque dimanche, et un coffre ne donne que celui de sa semaine : seuls les coffres de cette semaine comptent.</li><li><b>Saison</b> : l'accès à la boutique pirate et les gizmos comptent tous les coffres depuis le début de la chasse, y compris ceux ajoutés à la main. Ceux-là n'ont pas de date : ils ne comptent pour une semaine que si tu as coché « Ouverts cette semaine ».</li><li><b>Heures du trésor</b> : certaines chances sont multipliées (par exemple ×10 pour les véhicules).{hoursText} Les coffres ouverts pendant l'une d'elles comptent avec les chances augmentées ({N(boosted)} des tiens).</li><li><b>Attendu</b> : combien tu en aurais en moyenne avec ces coffres. <b>À ton rythme</b> : la même chance à la fin de la semaine (ou de la chasse) si tu continues à ouvrir autant de coffres par jour.</li><li>Cotes publiées par {Link(TreasureCatalog.OddsSource, "Epic Games (Fortnite Status)")}, horaires des heures du trésor d'après {Link(TreasureCatalog.HoursSource, "fortnite.bot")}.</li>",
-            $"<li><b>Each chest is independent.</b> A loading screen is {OneIn(Odds(TreasureCatalog.LoadingScreen).OneIn)} on every chest, no matter how many you've opened.</li><li><b>Chance you've had it</b> = 1 − (1 − 1/X)<sup>chests</sup>. It gets close to 100% but never reaches it.</li><li><b>Weekly</b> treasures change every Sunday, and a chest only gives that week's one, so only this week's chests count.</li><li><b>Season</b> treasures (Pirate Shop Access, gizmos) count every chest since the hunt started, including the ones you added by hand. Those have no date, so they count toward a week only if you ticked \"Opened this week\".</li><li><b>Treasure Hours</b> boost some odds (for example ×10 for vehicles).{hoursText} Chests opened during one count with the boosted odds ({N(boosted)} of yours).</li><li><b>Expected</b> is how many you'd get on average with these chests. <b>At your pace</b> is the same chance at the end of the week (or of the hunt) if you keep opening as many chests a day.</li><li>Odds published by {Link(TreasureCatalog.OddsSource, "Epic Games (Fortnite Status)")}, Treasure Hour times from {Link(TreasureCatalog.HoursSource, "fortnite.bot")}.</li>",
-            $"<li><b>Cada cofre es independiente.</b> Una pantalla de carga es {OneIn(Odds(TreasureCatalog.LoadingScreen).OneIn)} en cada cofre, sin importar cuántos hayas abierto.</li><li><b>Probabilidad de tenerlo</b> = 1 − (1 − 1/X)<sup>cofres</sup>. Se acerca al 100 % sin llegar nunca.</li><li><b>Semanal</b>: estos tesoros cambian cada domingo y un cofre solo da el de su semana, así que solo cuentan los cofres de esta semana.</li><li><b>Temporada</b>: el acceso a la tienda pirata y los artilugios cuentan todos los cofres desde el inicio de la búsqueda, incluidos los añadidos a mano. Esos no tienen fecha: solo cuentan para una semana si marcaste «Abiertos esta semana».</li><li><b>Horas del tesoro</b>: algunas probabilidades se multiplican (por ejemplo ×10 para los vehículos).{hoursText} Los cofres abiertos durante una de ellas cuentan con la probabilidad aumentada ({N(boosted)} de los tuyos).</li><li><b>Esperado</b>: cuántos tendrías de media con esos cofres. <b>A tu ritmo</b>: la misma probabilidad al final de la semana (o de la búsqueda) si sigues abriendo tantos cofres al día.</li><li>Probabilidades publicadas por {Link(TreasureCatalog.OddsSource, "Epic Games (Fortnite Status)")}, horarios de las horas del tesoro según {Link(TreasureCatalog.HoursSource, "fortnite.bot")}.</li>"));
+            $"<li><b>Équipe</b> : la chasse au trésor partage chaque trésor avec toute l'équipe, donc les coffres de tes coéquipiers comptent aussi ({N(teamHunt)} depuis le début de la chasse). Dans une équipe synchronisée, c'est le compte de chaque membre ; sinon, ce que tes replays ont vu d'eux (moins que le vrai nombre : un coffre ouvert à plus de 150 m de toi n'y est pas).</li><li><b>Chaque coffre est indépendant.</b> Un écran de chargement, c'est {OneIn(Odds(TreasureCatalog.LoadingScreen).OneIn)} à chaque coffre, peu importe combien tu en as ouvert.</li><li><b>Chance de l'avoir eu</b> = 1 − (1 − 1/X)<sup>coffres</sup>. Elle se rapproche de 100 % sans jamais l'atteindre.</li><li><b>Hebdo</b> : ces trésors changent chaque dimanche, et un coffre ne donne que celui de sa semaine : seuls les coffres de cette semaine comptent.</li><li><b>Saison</b> : l'accès à la boutique pirate et les gizmos comptent tous les coffres depuis le début de la chasse, y compris ceux ajoutés à la main. Ceux-là n'ont pas de date : ils ne comptent pour une semaine que si tu as coché « Ouverts cette semaine ».</li><li><b>Heures du trésor</b> : certaines chances sont multipliées (par exemple ×10 pour les véhicules).{hoursText} Les coffres ouverts pendant l'une d'elles comptent avec les chances augmentées ({N(boosted)} de ceux de ton équipe).</li><li><b>Attendu</b> : combien tu en aurais en moyenne avec ces coffres. <b>À ton rythme</b> : la même chance à la fin de la semaine (ou de la chasse) si tu continues à ouvrir autant de coffres par jour.</li><li>Cotes publiées par {Link(TreasureCatalog.OddsSource, "Epic Games (Fortnite Status)")}, horaires des heures du trésor d'après {Link(TreasureCatalog.HoursSource, "fortnite.bot")}.</li>",
+            $"<li><b>Team</b>: the treasure hunt shares every treasure with the whole team, so your teammates' chests count too ({N(teamHunt)} since the hunt started). In a synced squad, each member's own count; otherwise what your replays saw of them (fewer than the real number: a chest opened more than 150 m away from you is not in them).</li><li><b>Each chest is independent.</b> A loading screen is {OneIn(Odds(TreasureCatalog.LoadingScreen).OneIn)} on every chest, no matter how many you've opened.</li><li><b>Chance you've had it</b> = 1 − (1 − 1/X)<sup>chests</sup>. It gets close to 100% but never reaches it.</li><li><b>Weekly</b> treasures change every Sunday, and a chest only gives that week's one, so only this week's chests count.</li><li><b>Season</b> treasures (Pirate Shop Access, gizmos) count every chest since the hunt started, including the ones you added by hand. Those have no date, so they count toward a week only if you ticked \"Opened this week\".</li><li><b>Treasure Hours</b> boost some odds (for example ×10 for vehicles).{hoursText} Chests opened during one count with the boosted odds ({N(boosted)} of your team's).</li><li><b>Expected</b> is how many you'd get on average with these chests. <b>At your pace</b> is the same chance at the end of the week (or of the hunt) if you keep opening as many chests a day.</li><li>Odds published by {Link(TreasureCatalog.OddsSource, "Epic Games (Fortnite Status)")}, Treasure Hour times from {Link(TreasureCatalog.HoursSource, "fortnite.bot")}.</li>",
+            $"<li><b>Equipo</b>: la búsqueda del tesoro comparte cada tesoro con todo el equipo, así que los cofres de tus compañeros también cuentan ({N(teamHunt)} desde el inicio de la búsqueda). En un equipo sincronizado, el recuento de cada miembro; si no, lo que tus repeticiones vieron de ellos (menos que el número real: un cofre abierto a más de 150 m de ti no está en ellas).</li><li><b>Cada cofre es independiente.</b> Una pantalla de carga es {OneIn(Odds(TreasureCatalog.LoadingScreen).OneIn)} en cada cofre, sin importar cuántos hayas abierto.</li><li><b>Probabilidad de tenerlo</b> = 1 − (1 − 1/X)<sup>cofres</sup>. Se acerca al 100 % sin llegar nunca.</li><li><b>Semanal</b>: estos tesoros cambian cada domingo y un cofre solo da el de su semana, así que solo cuentan los cofres de esta semana.</li><li><b>Temporada</b>: el acceso a la tienda pirata y los artilugios cuentan todos los cofres desde el inicio de la búsqueda, incluidos los añadidos a mano. Esos no tienen fecha: solo cuentan para una semana si marcaste «Abiertos esta semana».</li><li><b>Horas del tesoro</b>: algunas probabilidades se multiplican (por ejemplo ×10 para los vehículos).{hoursText} Los cofres abiertos durante una de ellas cuentan con la probabilidad aumentada ({N(boosted)} de los de tu equipo).</li><li><b>Esperado</b>: cuántos tendrías de media con esos cofres. <b>A tu ritmo</b>: la misma probabilidad al final de la semana (o de la búsqueda) si sigues abriendo tantos cofres al día.</li><li>Probabilidades publicadas por {Link(TreasureCatalog.OddsSource, "Epic Games (Fortnite Status)")}, horarios de las horas del tesoro según {Link(TreasureCatalog.HoursSource, "fortnite.bot")}.</li>"));
         sb.Append($"</ul></details>{FoldEnd}");
         return sb.ToString();
     }
