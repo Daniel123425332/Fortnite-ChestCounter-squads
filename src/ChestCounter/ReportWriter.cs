@@ -270,6 +270,18 @@ public static class ReportWriter
         .col:nth-child(-n+3) .tip{left:0;transform:none}
         .col:nth-last-child(-n+3) .tip{left:auto;right:0;transform:none}
         .col:hover .tip{opacity:1}
+        .pchart{position:relative;padding-top:30px}
+        .pchart svg{display:block;width:100%;height:auto;overflow:visible}
+        .pchart .gl{stroke:var(--line);stroke-width:1}.pchart .yl{fill:var(--cmuted);font-size:15px}
+        .pchart .me,.plegend .me{stroke:#a8761c;fill:#a8761c}.pchart .sq2,.plegend .sq2{stroke:var(--team);fill:var(--team)}
+        .pchart .avg{fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}.pchart .sq2.avg{stroke-dasharray:9 6}
+        .pchart .dot{stroke:none;opacity:.42}
+        .pcols{position:absolute;top:0;bottom:0;display:flex}
+        .pcol{flex:1;min-width:0;margin-top:30px}
+        .pcol:hover{background:rgba(42,28,15,.08)}
+        .pcols .tip{top:0;left:0;right:0;transform:none;white-space:normal;text-align:center}.pcol:hover .tip{opacity:1}
+        .plegend{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:13px;color:var(--cmuted)}
+        .plegend span{display:inline-flex;align-items:center;gap:6px}.plegend b{color:var(--cink)}
         .axis{display:flex;justify-content:space-between;gap:8px;color:var(--cmuted);font-size:12px;margin-top:8px;border-top:1px dashed var(--line);padding-top:6px}
         .head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
         .head h2{margin:0}
@@ -478,6 +490,7 @@ public static class ReportWriter
         sb.Append($"</div><div class=\"axis\"><span>{days[0].ToString(L.T("dd/MM", "d MMM", "dd/MM"), Fr)}</span>"
             + (bestDay > 0 ? $"<span>{L.T("meilleur jour", "best day", "mejor día")} : {bestDate.ToString(L.T("dd/MM", "d MMM", "dd/MM"), Fr)} · {L.Count(bestDay, "coffre", "chest", "cofre")}</span>" : "")
             + $"<span>{L.T("aujourd'hui", "today", "hoy")}</span></div></div></section>");
+        sb.Append(PaceChart(matches, squadBySession));
 
         // By chest type (with the other interactions, not in the total) | where the player's treasures come from.
         var byKind = matches.SelectMany(m => m.Chests).GroupBy(c => ChestKinds.Canonical(c.Kind)).OrderByDescending(g => g.Count()).ToList();
@@ -708,6 +721,125 @@ public static class ReportWriter
     private static string SquadPlayersText(SquadMatch m) => string.Join(", ", m.Players.Where(p => p.IsMember || p.Chests > 0).Select(p => $"{(p.Exact ? "" : "≈")}{(p.IsMe ? L.T("toi", "you", "tú") : p.Name)} {p.Chests}"));
 
     /// <summary>The synced squad, above the tiles: its total (every member's own count), matches together, pace, members.</summary>
+    /// <summary>
+    /// Chests per minute, match by match (the last 100 matches whose time played is known): a dot per match, and a line
+    /// for the pace of the last 5 matches (all their chests over all their minutes), for the player and, in a synced
+    /// squad, for the squad. Drawn as SVG: the report works offline.
+    /// </summary>
+    private static string PaceChart(List<MatchRecord> matchesNewestFirst, Dictionary<string, SquadMatch> squad)
+    {
+        const int Shown = 100, Window = 5;
+        var timed = matchesNewestFirst.Where(m => m.ChestsPerMinute != null).Take(Shown).Reverse().ToList();
+        if (timed.Count < 2)
+        {
+            return "";
+        }
+        var squadOf = timed.Select(m => squad.TryGetValue(m.SessionId, out var s) && s.PerMinute != null ? s : null).ToList();
+        var hasSquad = squadOf.Any(s => s != null);
+        var me = timed.Select(m => m.ChestsPerMinute).ToList();
+        var sq = squadOf.Select(s => s?.PerMinute).ToList();
+
+        // Pace of the last 5 known points of a series (up to this match), weighted by the time played.
+        List<double?> Rolling(Func<int, (int Chests, int Seconds)?> at) => Enumerable.Range(0, timed.Count).Select(i =>
+        {
+            if (at(i) == null)
+            {
+                return (double?)null;
+            }
+            var points = Enumerable.Range(0, i + 1).Reverse().Select(at).Where(p => p != null).Take(Window).Select(p => p!.Value).ToList();
+            return points.Sum(p => p.Chests) * 60.0 / points.Sum(p => p.Seconds);
+        }).ToList();
+        var meAvg = Rolling(i => (timed[i].ChestsOpened, timed[i].ActiveSeconds!.Value));
+        var sqAvg = Rolling(i => squadOf[i] is { } s ? (s.Total, s.Seconds!.Value) : null);
+
+        var top = me.Concat(sq).Where(v => v != null).Max()!.Value;
+        var step = top <= 6 ? 1 : top <= 12 ? 2 : 5;
+        var yMax = Math.Max(step, Math.Ceiling(top / step) * step);
+        const double W = 1000, Hgt = 260, Left = 36, Right = 8, TopPad = 6, Bottom = 6;
+        var plotW = W - Left - Right;
+        var plotH = Hgt - TopPad - Bottom;
+        string N(double v) => v.ToString("0.#", CultureInfo.InvariantCulture);
+        double X(int i) => Left + (i + 0.5) * plotW / timed.Count;
+        double Y(double v) => TopPad + plotH * (1 - v / yMax);
+
+        var svg = new StringBuilder($"<svg viewBox=\"0 0 {N(W)} {N(Hgt)}\" role=\"img\" aria-label=\"{H(L.T("Coffres par minute, partie par partie", "Chests per minute, match by match", "Cofres por minuto, partida por partida"))}\">");
+        for (var v = 0.0; v <= yMax + 0.001; v += step)
+        {
+            svg.Append($"<line class=\"gl\" x1=\"{N(Left)}\" x2=\"{N(W - Right)}\" y1=\"{N(Y(v))}\" y2=\"{N(Y(v))}\"/><text class=\"yl\" x=\"{N(Left - 8)}\" y=\"{N(Y(v) + 4)}\" text-anchor=\"end\">{N(v)}</text>");
+        }
+        void Series(List<double?> raw, List<double?> avg, string cls)
+        {
+            for (var i = 0; i < raw.Count; i++)
+            {
+                if (raw[i] is double v)
+                {
+                    svg.Append($"<circle class=\"{cls} dot\" cx=\"{N(X(i))}\" cy=\"{N(Y(v))}\" r=\"3.4\"/>");
+                }
+            }
+            // One line per run of matches with a value (a match without one breaks the line).
+            var run = new List<string>();
+            void Flush()
+            {
+                if (run.Count > 1)
+                {
+                    svg.Append($"<polyline class=\"{cls} avg\" points=\"{string.Join(' ', run)}\"/>");
+                }
+                else if (run.Count == 1)
+                {
+                    var p = run[0].Split(',');
+                    svg.Append($"<circle class=\"{cls}\" cx=\"{p[0]}\" cy=\"{p[1]}\" r=\"2.5\"/>");
+                }
+                run.Clear();
+            }
+            for (var i = 0; i < avg.Count; i++)
+            {
+                if (avg[i] is double v)
+                {
+                    run.Add($"{N(X(i))},{N(Y(v))}");
+                }
+                else
+                {
+                    Flush();
+                }
+            }
+            Flush();
+        }
+        if (hasSquad)
+        {
+            Series(sq, sqAvg, "sq2");
+        }
+        Series(me, meAvg, "me");
+        svg.Append("</svg>");
+
+        var cols = new StringBuilder();
+        for (var i = 0; i < timed.Count; i++)
+        {
+            var m = timed[i];
+            var tip = $"{When(m).ToString(L.T("ddd dd/MM", "ddd d MMM", "ddd dd/MM"), Fr)} {L.Clock(When(m))} · {L.T("toi", "you", "tú")} {Pace.Text(me[i])}/min ({L.Count(m.ChestsOpened, "coffre", "chest", "cofre")}, {Pace.Duration(m.ActiveSeconds)})";
+            if (squadOf[i] is { } s)
+            {
+                tip += $" · {L.T("équipe", "squad", "equipo")} {Pace.Text(s.PerMinute)}/min ({L.Count(s.Total, "coffre", "chest", "cofre")})";
+            }
+            cols.Append($"<div class=\"pcol\" aria-label=\"{H(tip)}\"><span class=\"tip\">{H(tip)}</span></div>");
+        }
+
+        var meLast = meAvg[^1];
+        var sqLast = sqAvg.LastOrDefault(v => v != null);
+        static string Swatch(string cls, bool dashed) =>
+            $"<svg width=\"26\" height=\"10\" aria-hidden=\"true\"><line class=\"{cls}\" x1=\"1\" y1=\"5\" x2=\"25\" y2=\"5\" stroke-width=\"3\"{(dashed ? " stroke-dasharray=\"7 4\"" : "")}/></svg>";
+        var legend = $"<span>{Swatch("me", false)}{L.T("Toi", "You", "Tú")}{(meLast is double ml ? $" · <b>{Pace.Text(ml)}</b>" : "")}</span>"
+            + (hasSquad ? $"<span>{Swatch("sq2", true)}{L.T("Équipe", "Squad", "Equipo")}{(sqLast is double sl ? $" · <b>{Pace.Text(sl)}</b>" : "")}</span>" : "")
+            + $"<span>{L.T("points : chaque partie · lignes : moyenne des 5 dernières", "dots: each match · lines: average of the last 5", "puntos: cada partida · líneas: media de las 5 últimas")}</span>";
+        var first = When(timed[0]).ToString(L.T("dd/MM", "d MMM", "dd/MM"), Fr);
+        var gaps = hasSquad && squadOf.Any(s => s == null)
+            ? $"<span>{L.T("trou dans la ligne d'équipe : partie jouée sans l'équipe", "gap in the squad line: a match played without the squad", "hueco en la línea del equipo: partida jugada sin el equipo")}</span>"
+            : "";
+        return $"<section><h2 class=\"pirate\">{L.T("Coffres par minute, partie par partie", "Chests per minute, match by match", "Cofres por minuto, partida por partida")}{Info(PaceInfo)}</h2>"
+            + $"<div class=\"card chart\"><div class=\"plegend\">{legend}</div>"
+            + $"<div class=\"pchart\">{svg}<div class=\"pcols\" style=\"left:{N(100 * Left / W)}%;right:{N(100 * Right / W)}%\">{cols}</div></div>"
+            + $"<div class=\"axis\"><span>{first}</span><span>{L.Count(timed.Count, "partie", "parties", "match", "matches", "partida", "partidas")}</span>{gaps}<span>{L.T("dernière partie", "last match", "última partida")}</span></div></div></section>";
+    }
+
     private static string SquadBand(SquadStats s)
     {
         var exact = s.Total > 0 ? (int)Math.Round(100.0 * s.ExactChests / s.Total) : 100;

@@ -111,7 +111,7 @@ La pestaña **Equipo** muestra el código, la última sincronización, el total 
 
 ## Cofres por minuto
 
-Tus cofres divididos entre los minutos realmente jugados: desde que saltas del autobús hasta tu eliminación, o hasta el final de la partida. El tiempo eliminado, esperando a que un compañero te reinicie, no cuenta. Se muestra en el inicio (todas las partidas, la sesión, la última partida), en el overlay (junto a tu última partida), en el informe (global, y una columna **/min** en las últimas partidas) y en `matches.csv`. Las partidas analizadas por una versión anterior no tienen tiempo de juego hasta que su repetición se analiza de nuevo (las repeticiones que siguen en tu PC se analizan de nuevo una vez con la 1.6.0).
+Tus cofres divididos entre los minutos realmente jugados: desde que saltas del autobús hasta tu eliminación, o hasta el final de la partida. El tiempo eliminado, esperando a que un compañero te reinicie, no cuenta. Se muestra en el inicio (todas las partidas, la sesión, la última partida), en el overlay (junto a tu última partida), en el informe (global, un gráfico partida por partida con el del equipo, y una columna **/min** en las últimas partidas) y en `matches.csv`. Las partidas analizadas por una versión anterior no tienen tiempo de juego hasta que su repetición se analiza de nuevo (las repeticiones que siguen en tu PC se analizan de nuevo una vez con la 1.6.0).
 
 ## El overlay
 
@@ -135,7 +135,7 @@ Para verlo encima del juego, pon Fortnite en **«Pantalla completa en ventana»*
 
 ## El informe
 
-La pestaña **Informe** se actualiza sola después de cada partida: el total del equipo (en un equipo, con los cofres de cada miembro y las partidas en equipo), total, partidas, media, cofres por minuto, récord, tesoros (y **1 tesoro cada N cofres**), cofres por día, tipos de cofres y de dónde vienen tus tesoros. Fuera de un equipo sincronizado, el interruptor bajo las cifras añade el total del equipo visto en tus repeticiones (desactivado por defecto). Las partes largas se pliegan: haz clic en su título para abrirlas.
+La pestaña **Informe** se actualiza sola después de cada partida: el total del equipo (en un equipo, con los cofres de cada miembro y las partidas en equipo), total, partidas, media, cofres por minuto, récord, tesoros (y **1 tesoro cada N cofres**), cofres por día, cofres por minuto partida por partida (tú y, en un equipo, el equipo: un punto por partida y una línea para la media de las 5 últimas, pasa el ratón sobre una partida para ver sus detalles), tipos de cofres y de dónde vienen tus tesoros. Fuera de un equipo sincronizado, el interruptor bajo las cifras añade el total del equipo visto en tus repeticiones (desactivado por defecto). Las partes largas se pliegan: haz clic en su título para abrirlas.
 
 <p align="center"><img src="docs/report-es.png" alt="Pestaña Informe" width="820"></p>
 

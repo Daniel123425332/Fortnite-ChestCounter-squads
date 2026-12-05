@@ -111,7 +111,7 @@ L'onglet **Équipe** montre le code, la dernière synchronisation, le total d'é
 
 ## Coffres par minute
 
-Tes coffres divisés par les minutes vraiment jouées : du saut du bus à ton élimination, ou à la fin de la partie. Le temps passé éliminé, en attendant qu'un coéquipier te relance, ne compte pas. Affiché dans l'accueil (toutes les parties, la session, la dernière partie), sur l'overlay (à côté de ta dernière partie), dans le rapport (global, et une colonne **/min** dans les dernières parties) et dans `matches.csv`. Les parties analysées par une version plus ancienne n'ont pas de temps de jeu tant que leur replay n'est pas réanalysé (les replays encore sur ton PC sont réanalysés une fois par la 1.6.0).
+Tes coffres divisés par les minutes vraiment jouées : du saut du bus à ton élimination, ou à la fin de la partie. Le temps passé éliminé, en attendant qu'un coéquipier te relance, ne compte pas. Affiché dans l'accueil (toutes les parties, la session, la dernière partie), sur l'overlay (à côté de ta dernière partie), dans le rapport (global, un graphique partie par partie avec celui de l'équipe, et une colonne **/min** dans les dernières parties) et dans `matches.csv`. Les parties analysées par une version plus ancienne n'ont pas de temps de jeu tant que leur replay n'est pas réanalysé (les replays encore sur ton PC sont réanalysés une fois par la 1.6.0).
 
 ## L'overlay
 
@@ -135,7 +135,7 @@ Pour le voir par-dessus le jeu, mets Fortnite en **Plein écran fenêtré** (*Pa
 
 ## Le rapport
 
-L'onglet **Rapport** se met à jour tout seul après chaque partie : le total d'équipe (dans une équipe, avec les coffres de chaque membre et les parties en équipe), total, parties, moyenne, coffres par minute, record, trésors (et **1 trésor tous les N coffres**), coffres par jour, types de coffres et provenance de tes trésors. Hors d'une équipe synchronisée, l'interrupteur sous les chiffres ajoute le total d'équipe vu dans tes replays (désactivé par défaut). Les longues parties se replient : clique sur leur titre pour les ouvrir.
+L'onglet **Rapport** se met à jour tout seul après chaque partie : le total d'équipe (dans une équipe, avec les coffres de chaque membre et les parties en équipe), total, parties, moyenne, coffres par minute, record, trésors (et **1 trésor tous les N coffres**), coffres par jour, coffres par minute partie par partie (toi et, dans une équipe, l'équipe : un point par partie et une ligne pour la moyenne des 5 dernières, survole une partie pour ses détails), types de coffres et provenance de tes trésors. Hors d'une équipe synchronisée, l'interrupteur sous les chiffres ajoute le total d'équipe vu dans tes replays (désactivé par défaut). Les longues parties se replient : clique sur leur titre pour les ouvrir.
 
 <p align="center"><img src="docs/report-fr.png" alt="Onglet Rapport" width="820"></p>
 

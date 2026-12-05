@@ -111,7 +111,7 @@ The **Squad** tab shows the code, when the counter last synced, the squad total,
 
 ## Chests per minute
 
-Your chests divided by the minutes you actually played: from the moment you jump out of the bus to your elimination, or to the end of the match. Time spent eliminated, waiting for a teammate to reboot you, does not count. It is shown on the home tab (all matches, this session, last match), on the overlay (next to your last match), in the report (overall, and a **/min** column in the latest matches) and in `matches.csv`. Matches analyzed by an older version have no time played until their replay is analyzed again (the replays still on your PC are analyzed again once, by 1.6.0).
+Your chests divided by the minutes you actually played: from the moment you jump out of the bus to your elimination, or to the end of the match. Time spent eliminated, waiting for a teammate to reboot you, does not count. It is shown on the home tab (all matches, this session, last match), on the overlay (next to your last match), in the report (overall, a chart match by match with the squad's, and a **/min** column in the latest matches) and in `matches.csv`. Matches analyzed by an older version have no time played until their replay is analyzed again (the replays still on your PC are analyzed again once, by 1.6.0).
 
 ## The overlay
 
@@ -135,7 +135,7 @@ To see it over the game, set Fortnite to **Windowed Fullscreen** (*Settings → 
 
 ## The report
 
-The **Report** tab updates by itself after each match: the squad total (in a squad, with each member's chests and the squad matches), total, matches, average, chests per minute, best match, treasures (and **1 treasure every N chests**), chests per day, chest types and where your treasures come from. Outside a synced squad, the switch under the figures adds the squad total seen in your replays (off by default). The long parts fold: click their title to open them.
+The **Report** tab updates by itself after each match: the squad total (in a squad, with each member's chests and the squad matches), total, matches, average, chests per minute, best match, treasures (and **1 treasure every N chests**), chests per day, chests per minute match by match (you and, in a squad, the squad: a dot per match and a line for the average of the last 5, hover a match for its details), chest types and where your treasures come from. Outside a synced squad, the switch under the figures adds the squad total seen in your replays (off by default). The long parts fold: click their title to open them.
 
 <p align="center"><img src="docs/report-en.png" alt="Report tab" width="820"></p>
 
